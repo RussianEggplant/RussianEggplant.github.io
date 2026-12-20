@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RussianEggplant · Game Dev</title>
+<meta name="description" content="RussianEggplant, co-founder of Mango Egg. Small pixel browser games: Tiny Dungeon Dash, Lantern Climb and Stack Slayer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#140f19; --brick:#2a2132; --brick2:#262030; --mortar:#0f0b13;
+    --amber:#ffc145; --orange:#f28c28; --cream:#fff3b0; --muted:#e3c48a;
+    --purple:#6b2fa0; --purple-lt:#9a5bd1; --green:#4caf50; --ink:#120818;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; color:var(--cream); font-family:'VT323',monospace; font-size:22px; line-height:1.35;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 50% 0%, rgba(242,140,40,.18), rgba(0,0,0,0) 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' shape-rendering='crispEdges'%3E%3Crect width='64' height='32' fill='%230f0b13'/%3E%3Crect x='1' y='1' width='62' height='14' fill='%23221a29'/%3E%3Crect x='1' y='1' width='62' height='2' fill='%232c2335'/%3E%3Crect x='-31' y='17' width='62' height='14' fill='%231f1826'/%3E%3Crect x='33' y='17' width='62' height='14' fill='%231f1826'/%3E%3C/svg%3E");
+  }
+  a{color:var(--amber)} a:hover{color:var(--cream)}
+  .pix{font-family:'Press Start 2P',monospace}
+  .wrap{max-width:1100px; margin:0 auto; padding:0 24px}
+
+  /* CRT overlay */
+  .crt::before, .crt::after{content:""; position:fixed; inset:0; pointer-events:none; z-index:50}
+  .crt::before{
+    background:
+      repeating-linear-gradient(to bottom, rgba(0,0,0,.28) 0 2px, rgba(0,0,0,0) 2px 4px),
+      repeating-linear-gradient(to right, rgba(255,40,40,.05) 0 1px, rgba(40,255,80,.035) 1px 2px, rgba(60,80,255,.05) 2px 3px);
+  }
+  .crt::after{
+    background:radial-gradient(ellipse at center, rgba(0,0,0,0) 60%, rgba(0,0,0,.55) 90%, rgba(0,0,0,.85) 100%);
+    box-shadow:inset 0 0 120px rgba(0,0,0,.8);
+  }
+  .glow{text-shadow:4px 4px 0 #5a1f0c, 0 0 14px rgba(255,155,47,.7), 0 0 34px rgba(242,140,40,.4)}
+
+  /* nav */
+  nav{position:sticky; top:0; z-index:20; background:rgba(15,11,19,.92); border-bottom:4px solid #3a2e44}
+  nav .wrap{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding-top:14px; padding-bottom:14px}
+  nav .logo{font-size:13px; color:var(--amber); text-decoration:none}
+  nav ul{display:flex; flex-wrap:wrap; gap:8px 22px; list-style:none; margin:0; padding:0}
+  nav ul a{font-family:'Press Start 2P',monospace; font-size:11px; color:var(--muted); text-decoration:none; padding:10px 0; display:inline-block}
+  nav ul a:hover{color:var(--amber)}
+
+  /* hero */
+  .hero{padding:72px 0 64px}
+  .hero .wrap{display:flex; flex-wrap:wrap; align-items:center; gap:48px}
+  .hero svg{flex:0 0 auto; width:240px; height:auto; image-rendering:pixelated; filter:drop-shadow(0 0 40px rgba(255,193,69,.35))}
+  .hero .text{flex:1 1 420px; min-width:0}
+  .hero h1{margin:0 0 20px; font-size:clamp(26px,5vw,52px); line-height:1.15; color:var(--amber); word-break:break-word}
+  .hero .sub{margin:0 0 14px; font-family:'Press Start 2P',monospace; font-size:14px; color:var(--cream); line-height:1.7}
+  .hero p{margin:0 0 26px; max-width:560px; color:var(--muted)}
+  .btn{display:inline-block; font-family:'Press Start 2P',monospace; font-size:12px; text-decoration:none; color:var(--ink);
+       background:var(--amber); padding:16px 20px; border:none; box-shadow:4px 4px 0 #5a1f0c; min-height:44px}
+  .btn:hover{background:var(--cream); color:var(--ink)}
+  .btn.ghost{background:transparent; color:var(--amber); box-shadow:inset 0 0 0 3px var(--amber)}
+  .btn.ghost:hover{background:rgba(255,193,69,.12); color:var(--cream)}
+  .btns{display:flex; flex-wrap:wrap; gap:16px}
+  .blink{animation:blink 1.1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+
+  /* sections */
+  section{padding:56px 0}
+  h2{margin:0 0 30px; font-size:20px; color:var(--amber)}
+  h2::before{content:"▶ "; color:var(--orange)}
+
+  .games{display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:28px}
+  .card{background:rgba(15,11,19,.88); border:4px solid #3a2e44; box-shadow:6px 6px 0 #0a070d; padding:24px; display:flex; flex-direction:column; gap:14px}
+  .card .art{height:140px; display:flex; align-items:center; justify-content:center; background:#0f0b13; border:3px solid #241c2b}
+  .card .art svg{height:110px; width:auto}
+  .card h3{margin:0; font-size:14px; line-height:1.5; color:var(--cream)}
+  .card p{margin:0; color:var(--muted); flex:1}
+  .tag{align-self:flex-start; font-family:'Press Start 2P',monospace; font-size:9px; padding:7px 9px; color:var(--ink)}
+  .tag.ready{background:var(--green)}
+  .tag.wip{background:var(--orange)}
+
+  .about{display:flex; flex-wrap:wrap; gap:32px; align-items:flex-start}
+  .about .box{flex:1 1 320px; background:rgba(15,11,19,.88); border:4px solid #3a2e44; padding:24px}
+  .about h3{margin:0 0 12px; font-size:13px; color:var(--amber); line-height:1.5}
+  .about p{margin:0; color:var(--muted)}
+
+  /* Lanternfall */
+  #lanternfall{padding:72px 0; background:linear-gradient(to bottom, rgba(10,6,12,.0), rgba(10,6,12,.85) 12%, rgba(10,6,12,.85) 88%, rgba(10,6,12,0)); border-top:4px solid #3a2e44; border-bottom:4px solid #3a2e44}
+  .lf-top{display:flex; flex-wrap:wrap; gap:40px; align-items:center; margin-bottom:48px}
+  .lf-top .text{flex:1 1 380px; min-width:0}
+  .lf-kicker{font-size:11px; color:var(--orange); margin:0 0 14px}
+  .lf-title{margin:0 0 10px; font-size:clamp(30px,6vw,60px); line-height:1.1; color:var(--amber)}
+  .lf-tagline{margin:0 0 20px; font-size:13px; color:var(--cream); line-height:1.7}
+  .lf-top p{color:var(--muted); margin:0 0 16px}
+  .scene{flex:1 1 440px; min-width:0; border:4px solid #3a2e44; box-shadow:6px 6px 0 #0a070d; background:#0a070c; position:relative; overflow:hidden}
+  .scene svg{display:block; width:100%; height:auto}
+  .scene figcaption{position:absolute; left:12px; bottom:10px; font-family:'Press Start 2P',monospace; font-size:9px; color:var(--muted); background:rgba(10,6,12,.8); padding:6px 8px}
+  .lf-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px; margin-bottom:48px}
+  .lf-grid .card h3{font-size:12px; color:var(--amber)}
+  .lf-grid .card .art{height:110px}
+  .lf-grid .card .art svg{height:84px}
+  .shots{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; margin:0 0 48px}
+  .shot{margin:0; border:4px solid #3a2e44; background:#0f0b13; aspect-ratio:1/1; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden}
+  .shot img{width:100%; height:100%; object-fit:cover; image-rendering:pixelated; display:block}
+  .lf-title::before{content:none}
+  .shot:not(:has(img))::after{content:attr(data-label); font-family:'Press Start 2P',monospace; font-size:9px; color:#6e5f7a; padding:12px; text-align:center; line-height:1.8}
+  .download{display:flex; flex-wrap:wrap; gap:24px; align-items:center; justify-content:space-between; border:4px solid var(--amber); background:rgba(255,193,69,.06); padding:28px; box-shadow:6px 6px 0 #5a1f0c}
+  .download h3{margin:0 0 8px; font-size:16px; color:var(--amber); line-height:1.5}
+  .download p{margin:0; color:var(--muted)}
+  .btn.big{font-size:14px; padding:20px 26px}
+
+  footer{padding:40px 0 60px; border-top:4px solid #3a2e44; margin-top:24px; text-align:center; color:var(--muted)}
+  footer .pix{font-size:10px; line-height:2}
+
+  @media (prefers-reduced-motion: reduce){ .blink{animation:none} html{scroll-behavior:auto} }
+  @media (max-width:560px){ body{font-size:20px} .hero{padding-top:44px} .hero svg{width:170px} }
+</style>
+</head>
+<body class="crt">
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="logo pix" href="#top">RUSSIANEGGPLANT</a>
+    <ul>
+      <li><a href="#lanternfall">LANTERNFALL</a></li>
+      <li><a href="#games">GAMES</a></li>
+      <li><a href="#about">ABOUT</a></li>
+      <li><a href="#links">LINKS</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <svg viewBox="-1 -4 22 24" shape-rendering="crispEdges" role="img" aria-label="RussianEggplant, a pixel eggplant holding a lantern">
+      <path d="M6 -3 H8 V0 H6 Z" fill="#3f7d3a"/>
+      <path d="M5 0 H9 V2 H10 V3 H11 V5 H12 V7 H13 V16 H12 V17 H11 V18 H3 V17 H2 V16 H1 V7 H2 V6 H3 V4 H4 V2 H5 Z" fill="#1f1028"/>
+      <path d="M6 1 H8 V2 H9 V3 H10 V5 H11 V7 H12 V16 H11 V17 H3 V16 H2 V7 H3 V6 H4 V3 H5 V2 H6 Z" fill="#6b2fa0"/>
+      <path d="M11 7 H12 V16 H11 V17 H6 V16 H11 V7 Z" fill="#4a1e73"/>
+      <path d="M3 7 H4 V12 H3 Z" fill="#9a5bd1"/>
+      <path d="M5 4 H6 V6 H5 Z" fill="#9a5bd1"/>
+      <rect x="3" y="8" width="1" height="1" fill="#d9b8f5"/>
+      <rect x="5" y="4" width="1" height="1" fill="#d9b8f5"/>
+      <path d="M4 0 H10 V1 H11 V3 H10 V2 H9 V3 H8 V2 H6 V3 H5 V2 H4 V3 H3 V1 H4 Z" fill="#2a6b33"/>
+      <path d="M5 0 H9 V1 H5 Z" fill="#4caf50"/>
+      <rect x="4" y="9" width="1" height="2" fill="#120818"/>
+      <rect x="9" y="9" width="1" height="2" fill="#120818"/>
+      <rect x="4" y="9" width="1" height="1" fill="#fff"/>
+      <rect x="9" y="9" width="1" height="1" fill="#fff"/>
+      <rect x="3" y="11" width="1" height="1" fill="#ff8fb3"/>
+      <rect x="10" y="11" width="1" height="1" fill="#ff8fb3"/>
+      <path d="M5 12 H6 V13 H9 V12 H10 V13 H9 V14 H6 V13 H5 Z" fill="#120818"/>
+      <rect x="13" y="12" width="2" height="1" fill="#1f1028"/>
+      <rect x="16" y="7" width="2" height="1" fill="#3b2a1a"/>
+      <rect x="15" y="8" width="1" height="1" fill="#3b2a1a"/>
+      <rect x="18" y="8" width="1" height="1" fill="#3b2a1a"/>
+      <rect x="14" y="9" width="6" height="1" fill="#3b2a1a"/>
+      <rect x="14" y="10" width="1" height="4" fill="#3b2a1a"/>
+      <rect x="19" y="10" width="1" height="4" fill="#3b2a1a"/>
+      <rect x="15" y="10" width="4" height="4" fill="#ffd75e"/>
+      <rect x="16" y="11" width="2" height="3" fill="#fff6c8"/>
+      <rect x="16" y="13" width="2" height="1" fill="#ff9b2f"/>
+      <rect x="14" y="14" width="6" height="1" fill="#3b2a1a"/>
+      <rect x="15" y="15" width="4" height="1" fill="#2a1a12"/>
+    </svg>
+    <div class="text">
+      <h1 class="pix glow">RUSSIANEGGPLANT</h1>
+      <p class="sub">GAME DEV · CO-FOUNDER OF MANGO EGG</p>
+      <p>I make small pixel games you can play right in your browser: dungeons, towers and falling blocks, all lit by lantern light.</p>
+      <div class="btns">
+        <a class="btn" href="#games">PLAY MY GAMES</a>
+        <a class="btn ghost" href="https://github.com/RussianEggplant">GITHUB</a>
+      </div>
+      <p class="pix blink" style="margin:28px 0 0; font-size:12px; color:var(--orange)">▶ PRESS START</p>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section id="lanternfall">
+    <div class="wrap">
+      <div class="lf-top">
+        <div class="text">
+          <p class="pix lf-kicker">FEATURED · WINDOWS DESKTOP GAME</p>
+          <h2 class="pix glow lf-title" style="margin-bottom:10px">LANTERNFALL</h2>
+          <p class="pix lf-tagline">A DESCENT INTO THE DARK</p>
+          <p>A meteor has fallen, and something stirs in the cave beneath the kingdom. The King gives you one order: go down, and don't come back until the dragon is beaten.</p>
+          <p>Lanternfall is a top-down, turn-based dungeon crawler. Nothing moves until you do. Every step, fight or escape is your call, so think before you act.</p>
+          <div class="btns" style="margin-top:24px">
+            <a class="btn big" href="https://github.com/RussianEggplant/Lanternfall/releases/latest">DOWNLOAD FOR WINDOWS</a>
+          </div>
+        </div>
+
+        <figure class="scene" style="margin:0">
+          <svg viewBox="0 0 160 96" shape-rendering="crispEdges" role="img" aria-label="Lanternfall art: a knight with a lantern facing the Ember Dragon in a cave">
+            <rect width="160" height="96" fill="#0c0810"/>
+            <path d="M0 0 H160 V10 H150 V14 H136 V9 H120 V16 H104 V11 H86 V18 H70 V12 H52 V17 H36 V10 H20 V15 H8 V11 H0 Z" fill="#1d1524"/>
+            <path d="M0 0 H160 V5 H140 V8 H118 V4 H96 V7 H74 V3 H50 V8 H28 V4 H0 Z" fill="#2a2132"/>
+            <path d="M0 78 H22 V74 H48 V77 H80 V73 H112 V76 H140 V72 H160 V96 H0 Z" fill="#1d1524"/>
+            <path d="M0 84 H160 V96 H0 Z" fill="#140f19"/>
+            <rect x="30" y="74" width="10" height="2" fill="#2f2538"/>
+            <rect x="96" y="73" width="14" height="2" fill="#2f2538"/>
+            <circle cx="34" cy="58" r="30" fill="#ffc145" opacity=".10"/>
+            <circle cx="34" cy="58" r="18" fill="#ffc145" opacity=".10"/>
+            <circle cx="128" cy="56" r="34" fill="#e8452c" opacity=".08"/>
+
+            <g transform="translate(22 50) scale(2)">
+              <rect x="3" y="0" width="6" height="1" fill="#9aa3ad"/>
+              <rect x="2" y="1" width="8" height="3" fill="#9aa3ad"/>
+              <rect x="3" y="2" width="6" height="1" fill="#1a1a22"/>
+              <rect x="5" y="-1" width="2" height="1" fill="#a3242e"/>
+              <rect x="2" y="4" width="1" height="7" fill="#a3242e"/>
+              <rect x="9" y="4" width="1" height="7" fill="#a3242e"/>
+              <rect x="3" y="4" width="6" height="5" fill="#6b7a8a"/>
+              <rect x="4" y="5" width="2" height="2" fill="#9aa3ad"/>
+              <rect x="3" y="8" width="6" height="1" fill="#5a3a1f"/>
+              <rect x="3" y="9" width="2" height="4" fill="#4a5562"/>
+              <rect x="7" y="9" width="2" height="4" fill="#4a5562"/>
+              <rect x="2" y="13" width="3" height="1" fill="#2a1a12"/>
+              <rect x="7" y="13" width="3" height="1" fill="#2a1a12"/>
+              <rect x="11" y="1" width="1" height="8" fill="#dfe6ee"/>
+              <rect x="10" y="9" width="3" height="1" fill="#ffc145"/>
+              <rect x="11" y="10" width="1" height="2" fill="#5a3a1f"/>
+              <rect x="0" y="7" width="2" height="1" fill="#3b2a1a"/>
+              <rect x="0" y="8" width="2" height="2" fill="#ffd75e"/>
+            </g>
+
+            <g transform="translate(86 40) scale(2.2)">
+              <path d="M8 7 V5 H9 V3 H10 V1 H12 V3 H14 V5 H16 V7 Z" fill="#5a1410"/>
+              <rect x="10" y="2" width="1" height="5" fill="#7a1e14"/>
+              <rect x="13" y="4" width="1" height="3" fill="#7a1e14"/>
+              <path d="M6 7 H18 V12 H6 Z" fill="#b8321f"/>
+              <path d="M8 10 H16 V12 H8 Z" fill="#f28c28"/>
+              <path d="M17 4 H21 V7 H23 V9 H18 V7 H17 Z" fill="#b8321f"/>
+              <rect x="18" y="3" width="1" height="1" fill="#e3c48a"/>
+              <rect x="20" y="3" width="1" height="1" fill="#e3c48a"/>
+              <rect x="19" y="5" width="1" height="1" fill="#ffc145"/>
+              <rect x="2" y="9" width="4" height="1" fill="#b8321f"/>
+              <rect x="0" y="8" width="2" height="1" fill="#f28c28"/>
+              <rect x="7" y="12" width="2" height="2" fill="#7a1e14"/>
+              <rect x="14" y="12" width="2" height="2" fill="#7a1e14"/>
+            </g>
+            <rect x="137" y="58" width="7" height="2" fill="#ffc145"/>
+            <rect x="141" y="56" width="7" height="6" fill="#f28c28" opacity=".85"/>
+            <rect x="147" y="58" width="5" height="2" fill="#fff3b0"/>
+
+            <path d="M60 22 H62 V21 H63 V22 H66 V21 H67 V22 H69 V23 H68 V24 H67 V23 H66 V24 H63 V23 H62 V24 H61 V23 H60 Z" fill="#000"/>
+            <rect x="64" y="22" width="1" height="1" fill="#ff3b3b"/>
+          </svg>
+          <figcaption>THE EMBER DRAGON AWAITS</figcaption>
+        </figure>
+      </div>
+
+      <div class="lf-grid">
+        <article class="card">
+          <div class="art">
+            <svg viewBox="0 0 30 14" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="2" width="6" height="8" fill="#6b7a8a"/><rect x="2" y="0" width="4" height="2" fill="#9aa3ad"/><rect x="7" y="1" width="1" height="8" fill="#dfe6ee"/>
+              <rect x="11" y="2" width="6" height="8" fill="#5b3fa8"/><rect x="11" y="0" width="6" height="2" fill="#3a2770"/><rect x="13" y="-1" width="2" height="1" fill="#3a2770"/><rect x="18" y="3" width="1" height="1" fill="#7fd4ff"/><rect x="18" y="4" width="1" height="6" fill="#8a6a3a"/>
+              <rect x="22" y="2" width="6" height="8" fill="#2f3b2f"/><rect x="22" y="0" width="6" height="2" fill="#1f281f"/><rect x="23" y="1" width="4" height="1" fill="#ffc145"/><rect x="28" y="6" width="2" height="1" fill="#dfe6ee"/>
+              <rect x="0" y="12" width="30" height="1" fill="#3a2e44"/>
+            </svg>
+          </div>
+          <h3 class="pix">3 CLASSES</h3>
+          <p>Play as a Warrior, Mage or Rogue. Each class fights its own way.</p>
+        </article>
+        <article class="card">
+          <div class="art">
+            <svg viewBox="0 0 24 14" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="3" width="6" height="10" fill="#3a1414"/><rect x="1" y="7" width="6" height="6" fill="#e8452c"/>
+              <rect x="9" y="3" width="6" height="10" fill="#14243a"/><rect x="9" y="5" width="6" height="8" fill="#ffc145"/>
+              <rect x="17" y="3" width="6" height="10" fill="#1f1028"/><rect x="18" y="8" width="2" height="2" fill="#9a5bd1"/><rect x="20" y="10" width="2" height="2" fill="#9a5bd1"/><rect x="18" y="11" width="1" height="1" fill="#9a5bd1"/>
+            </svg>
+          </div>
+          <h3 class="pix">SPECIALIZE AT LV 10</h3>
+          <p>At level 10, choose one of three specializations for your class, powered by rage, energy or soul shards.</p>
+        </article>
+        <article class="card">
+          <div class="art">
+            <svg viewBox="0 0 26 14" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="1" y="5" width="6" height="7" fill="#4f8a3c"/><rect x="0" y="6" width="1" height="2" fill="#4f8a3c"/><rect x="7" y="6" width="1" height="2" fill="#4f8a3c"/><rect x="2" y="7" width="1" height="1" fill="#ffc145"/><rect x="5" y="7" width="1" height="1" fill="#ffc145"/>
+              <rect x="10" y="9" width="5" height="3" fill="#7a6a6a"/><rect x="15" y="10" width="2" height="1" fill="#c99a9a"/><rect x="11" y="10" width="1" height="1" fill="#120818"/>
+              <rect x="19" y="4" width="6" height="8" fill="#7a1e14"/><rect x="20" y="2" width="1" height="2" fill="#e3c48a"/><rect x="23" y="2" width="1" height="2" fill="#e3c48a"/><rect x="20" y="6" width="1" height="1" fill="#ffc145"/><rect x="23" y="6" width="1" height="1" fill="#ffc145"/>
+              <rect x="0" y="12" width="26" height="1" fill="#3a2e44"/>
+            </svg>
+          </div>
+          <h3 class="pix">GO DEEPER</h3>
+          <p>Fight goblins, rats, bats and dragonkin through the cave floors, with the Ember Dragon waiting below.</p>
+        </article>
+        <article class="card">
+          <div class="art">
+            <svg viewBox="0 0 20 14" shape-rendering="crispEdges" aria-hidden="true">
+              <rect x="0" y="0" width="20" height="14" fill="#0c0810"/>
+              <rect x="7" y="3" width="6" height="6" fill="#5b3fa8"/><rect x="8" y="2" width="4" height="1" fill="#5b3fa8"/><rect x="8" y="9" width="4" height="1" fill="#5b3fa8"/><rect x="8" y="4" width="2" height="2" fill="#b7a0ff"/>
+              <rect x="6" y="10" width="8" height="2" fill="#5a3a1f"/>
+              <rect x="2" y="4" width="3" height="6" fill="#3a2e44"/><rect x="2" y="3" width="3" height="1" fill="#e3e3e3"/>
+            </svg>
+          </div>
+          <h3 class="pix">THE ELDER'S QUESTS</h3>
+          <p>Visit the Elder and his crystal ball for quests that earn extra XP on your way down.</p>
+        </article>
+      </div>
+
+      <div class="shots">
+        <figure class="shot empty" data-label="SCREENSHOT 1"><img src="images/lanternfall-1.png" alt="Lanternfall screenshot: the village with the inn, smith and Elder's house" onerror="this.remove()"></figure>
+        <figure class="shot empty" data-label="SCREENSHOT 2"><img src="images/lanternfall-2.png" alt="Lanternfall screenshot: The Mountain, a living stone boss" onerror="this.remove()"></figure>
+        <figure class="shot empty" data-label="SCREENSHOT 3"><img src="images/lanternfall-3.png" alt="Lanternfall screenshot: the hero on floating stones above glowing eyes in the dark" onerror="this.remove()"></figure>
+      </div>
+
+      <div class="download">
+        <div>
+          <h3 class="pix">GET LANTERNFALL</h3>
+          <p>For Windows. It updates itself, so you'll always have the latest version.</p>
+        </div>
+        <a class="btn big" href="https://github.com/RussianEggplant/Lanternfall/releases/latest">DOWNLOAD .EXE</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="games">
+    <div class="wrap">
+      <h2 class="pix">GAMES</h2>
+      <div class="games">
+
+        <article class="card">
+          <div class="art">
+            <svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect width="16" height="12" fill="#1a1420"/>
+              <rect x="1" y="1" width="14" height="10" fill="#2a2132"/>
+              <rect x="2" y="2" width="12" height="8" fill="#3a2e44"/>
+              <rect x="7" y="4" width="2" height="3" fill="#ffc145"/>
+              <rect x="7" y="7" width="2" height="1" fill="#f28c28"/>
+              <rect x="3" y="3" width="2" height="2" fill="#7bd36a"/>
+              <rect x="11" y="7" width="2" height="2" fill="#e8452c"/>
+              <rect x="12" y="3" width="1" height="1" fill="#fff3b0"/>
+            </svg>
+          </div>
+          <span class="tag ready">READY</span>
+          <h3 class="pix">TINY DUNGEON DASH</h3>
+          <p>A one-room roguelite. Clear the room, grab the loot, survive one more round.</p>
+          <a class="btn" href="games/tiny-dungeon-dash/">PLAY</a>
+        </article>
+
+        <article class="card">
+          <div class="art">
+            <svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect width="16" height="12" fill="#0f0b13"/>
+              <rect x="2" y="9" width="5" height="1" fill="#3a2e44"/>
+              <rect x="9" y="6" width="5" height="1" fill="#3a2e44"/>
+              <rect x="3" y="3" width="5" height="1" fill="#3a2e44"/>
+              <rect x="10" y="4" width="2" height="2" fill="#ffd75e"/>
+              <rect x="10" y="3" width="2" height="1" fill="#3b2a1a"/>
+              <rect x="0" y="11" width="16" height="1" fill="#000"/>
+              <rect x="0" y="10" width="16" height="1" fill="#1a0f22"/>
+            </svg>
+          </div>
+          <span class="tag ready">READY</span>
+          <h3 class="pix">LANTERN CLIMB</h3>
+          <p>Carry your lantern up an endless tower while the darkness rises behind you.</p>
+          <a class="btn" href="games/lantern-climb/">PLAY</a>
+        </article>
+
+        <article class="card">
+          <div class="art">
+            <svg viewBox="0 0 16 12" shape-rendering="crispEdges" aria-hidden="true">
+              <rect width="16" height="12" fill="#0f0b13"/>
+              <rect x="2" y="1" width="7" height="10" fill="#1a1420"/>
+              <rect x="2" y="10" width="7" height="1" fill="#6b2fa0"/>
+              <rect x="2" y="9" width="3" height="1" fill="#f28c28"/>
+              <rect x="6" y="9" width="3" height="1" fill="#4caf50"/>
+              <rect x="4" y="3" width="3" height="1" fill="#ffc145"/>
+              <rect x="5" y="4" width="1" height="1" fill="#ffc145"/>
+              <rect x="11" y="4" width="3" height="3" fill="#e8452c"/>
+              <rect x="11" y="4" width="1" height="1" fill="#120818"/>
+              <rect x="13" y="4" width="1" height="1" fill="#120818"/>
+              <rect x="11" y="8" width="3" height="1" fill="#3a2e44"/>
+            </svg>
+          </div>
+          <span class="tag wip">IN THE WORKS</span>
+          <h3 class="pix">STACK SLAYER</h3>
+          <p>Falling-block puzzles meet RPG fights. Every line you clear hits the enemy.</p>
+          <a class="btn ghost" href="#links">COMING SOON</a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="wrap">
+      <h2 class="pix">ABOUT</h2>
+      <div class="about">
+        <div class="box">
+          <h3 class="pix">WHO I AM</h3>
+          <p>I'm RussianEggplant. I build retro-style pixel games, and when I'm not making games I'm beatboxing or stacking Tetris blocks.</p>
+        </div>
+        <div class="box">
+          <h3 class="pix">MANGO EGG</h3>
+          <p>Mango Egg is the game studio I run with my brother. Every one of our games opens with the same credit: a Mango Egg game.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="links">
+    <div class="wrap">
+      <h2 class="pix">LINKS</h2>
+      <div class="btns">
+        <a class="btn" href="https://github.com/RussianEggplant">GITHUB</a>
+        <a class="btn ghost" href="https://github.com/RussianEggplant/Lanternfall/releases/latest">DOWNLOAD LANTERNFALL</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="pix">© 2026 RUSSIANEGGPLANT · A MANGO EGG GAME DEV</p>
+  </div>
+</footer>
+
+</body>
+</html>
