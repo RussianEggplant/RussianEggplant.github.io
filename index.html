@@ -52,8 +52,8 @@
   .hero{padding:72px 0 64px}
   .hero .wrap{display:flex; flex-wrap:wrap; align-items:center; gap:48px}
   .hero svg{flex:0 0 auto; width:240px; height:auto; image-rendering:pixelated; filter:drop-shadow(0 0 40px rgba(255,193,69,.35))}
-  .hero .text{flex:1 1 420px; min-width:0}
-  .hero h1{margin:0 0 20px; font-size:clamp(26px,5vw,52px); line-height:1.15; color:var(--amber); word-break:break-word}
+  .hero .text{flex:1 1 420px; min-width:0; container-type:inline-size}
+  .hero h1{margin:0 0 20px; font-size:min(52px,6.2cqw); line-height:1.15; color:var(--amber); white-space:nowrap}
   .hero .sub{margin:0 0 14px; font-family:'Press Start 2P',monospace; font-size:14px; color:var(--cream); line-height:1.7}
   .hero p{margin:0 0 26px; max-width:560px; color:var(--muted)}
   .btn{display:inline-block; font-family:'Press Start 2P',monospace; font-size:12px; text-decoration:none; color:var(--ink);
@@ -97,11 +97,12 @@
   .lf-top p{color:var(--muted); margin:0 0 16px}
   .scene{flex:1 1 440px; min-width:0; border:4px solid #3a2e44; box-shadow:6px 6px 0 #0a070d; background:#0a070c; position:relative; overflow:hidden}
   .scene svg{display:block; width:100%; height:auto}
+  .scene img{display:block; width:100%; height:auto; image-rendering:pixelated}
   .scene figcaption{position:absolute; left:12px; bottom:10px; font-family:'Press Start 2P',monospace; font-size:9px; color:var(--muted); background:rgba(10,6,12,.8); padding:6px 8px}
   .lf-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:24px; margin-bottom:48px}
   .lf-grid .card h3{font-size:12px; color:var(--amber)}
-  .lf-grid .card .art{height:110px}
-  .lf-grid .card .art svg{height:84px}
+  .lf-grid .card .art{height:auto; aspect-ratio:8/5; padding:0; overflow:hidden}
+  .lf-grid .card .art img{width:100%; height:100%; object-fit:cover; image-rendering:pixelated; display:block}
   .shots{display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:20px; margin:0 0 48px}
   .shot{margin:0; border:4px solid #3a2e44; background:#0f0b13; aspect-ratio:1/1; position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden}
   .shot img{width:100%; height:100%; object-fit:cover; image-rendering:pixelated; display:block}
@@ -194,111 +195,27 @@
           </div>
         </div>
 
-        <figure class="scene" style="margin:0">
-          <svg viewBox="0 0 160 96" shape-rendering="crispEdges" role="img" aria-label="Lanternfall art: a knight with a lantern facing the Ember Dragon in a cave">
-            <rect width="160" height="96" fill="#0c0810"/>
-            <path d="M0 0 H160 V10 H150 V14 H136 V9 H120 V16 H104 V11 H86 V18 H70 V12 H52 V17 H36 V10 H20 V15 H8 V11 H0 Z" fill="#1d1524"/>
-            <path d="M0 0 H160 V5 H140 V8 H118 V4 H96 V7 H74 V3 H50 V8 H28 V4 H0 Z" fill="#2a2132"/>
-            <path d="M0 78 H22 V74 H48 V77 H80 V73 H112 V76 H140 V72 H160 V96 H0 Z" fill="#1d1524"/>
-            <path d="M0 84 H160 V96 H0 Z" fill="#140f19"/>
-            <rect x="30" y="74" width="10" height="2" fill="#2f2538"/>
-            <rect x="96" y="73" width="14" height="2" fill="#2f2538"/>
-            <circle cx="34" cy="58" r="30" fill="#ffc145" opacity=".10"/>
-            <circle cx="34" cy="58" r="18" fill="#ffc145" opacity=".10"/>
-            <circle cx="128" cy="56" r="34" fill="#e8452c" opacity=".08"/>
-
-            <g transform="translate(22 50) scale(2)">
-              <rect x="3" y="0" width="6" height="1" fill="#9aa3ad"/>
-              <rect x="2" y="1" width="8" height="3" fill="#9aa3ad"/>
-              <rect x="3" y="2" width="6" height="1" fill="#1a1a22"/>
-              <rect x="5" y="-1" width="2" height="1" fill="#a3242e"/>
-              <rect x="2" y="4" width="1" height="7" fill="#a3242e"/>
-              <rect x="9" y="4" width="1" height="7" fill="#a3242e"/>
-              <rect x="3" y="4" width="6" height="5" fill="#6b7a8a"/>
-              <rect x="4" y="5" width="2" height="2" fill="#9aa3ad"/>
-              <rect x="3" y="8" width="6" height="1" fill="#5a3a1f"/>
-              <rect x="3" y="9" width="2" height="4" fill="#4a5562"/>
-              <rect x="7" y="9" width="2" height="4" fill="#4a5562"/>
-              <rect x="2" y="13" width="3" height="1" fill="#2a1a12"/>
-              <rect x="7" y="13" width="3" height="1" fill="#2a1a12"/>
-              <rect x="11" y="1" width="1" height="8" fill="#dfe6ee"/>
-              <rect x="10" y="9" width="3" height="1" fill="#ffc145"/>
-              <rect x="11" y="10" width="1" height="2" fill="#5a3a1f"/>
-              <rect x="0" y="7" width="2" height="1" fill="#3b2a1a"/>
-              <rect x="0" y="8" width="2" height="2" fill="#ffd75e"/>
-            </g>
-
-            <g transform="translate(86 40) scale(2.2)">
-              <path d="M8 7 V5 H9 V3 H10 V1 H12 V3 H14 V5 H16 V7 Z" fill="#5a1410"/>
-              <rect x="10" y="2" width="1" height="5" fill="#7a1e14"/>
-              <rect x="13" y="4" width="1" height="3" fill="#7a1e14"/>
-              <path d="M6 7 H18 V12 H6 Z" fill="#b8321f"/>
-              <path d="M8 10 H16 V12 H8 Z" fill="#f28c28"/>
-              <path d="M17 4 H21 V7 H23 V9 H18 V7 H17 Z" fill="#b8321f"/>
-              <rect x="18" y="3" width="1" height="1" fill="#e3c48a"/>
-              <rect x="20" y="3" width="1" height="1" fill="#e3c48a"/>
-              <rect x="19" y="5" width="1" height="1" fill="#ffc145"/>
-              <rect x="2" y="9" width="4" height="1" fill="#b8321f"/>
-              <rect x="0" y="8" width="2" height="1" fill="#f28c28"/>
-              <rect x="7" y="12" width="2" height="2" fill="#7a1e14"/>
-              <rect x="14" y="12" width="2" height="2" fill="#7a1e14"/>
-            </g>
-            <rect x="137" y="58" width="7" height="2" fill="#ffc145"/>
-            <rect x="141" y="56" width="7" height="6" fill="#f28c28" opacity=".85"/>
-            <rect x="147" y="58" width="5" height="2" fill="#fff3b0"/>
-
-            <path d="M60 22 H62 V21 H63 V22 H66 V21 H67 V22 H69 V23 H68 V24 H67 V23 H66 V24 H63 V23 H62 V24 H61 V23 H60 Z" fill="#000"/>
-            <rect x="64" y="22" width="1" height="1" fill="#ff3b3b"/>
-          </svg>
-          <figcaption>THE DARK GOES DEEP</figcaption>
-        </figure>
+        <figure class="scene" style="margin:0"><img src="images/lanternfall-banner.png" alt="Lanternfall art: the Warden with a lantern facing Pyrathos the Ember Dragon in a cave, under the words The Dark Goes Deep"></figure>
       </div>
 
       <div class="lf-grid">
         <article class="card">
-          <div class="art">
-            <svg viewBox="0 0 30 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="1" y="2" width="6" height="8" fill="#6b7a8a"/><rect x="2" y="0" width="4" height="2" fill="#9aa3ad"/><rect x="7" y="1" width="1" height="8" fill="#dfe6ee"/>
-              <rect x="11" y="2" width="6" height="8" fill="#5b3fa8"/><rect x="11" y="0" width="6" height="2" fill="#3a2770"/><rect x="13" y="-1" width="2" height="1" fill="#3a2770"/><rect x="18" y="3" width="1" height="1" fill="#7fd4ff"/><rect x="18" y="4" width="1" height="6" fill="#8a6a3a"/>
-              <rect x="22" y="2" width="6" height="8" fill="#2f3b2f"/><rect x="22" y="0" width="6" height="2" fill="#1f281f"/><rect x="23" y="1" width="4" height="1" fill="#ffc145"/><rect x="28" y="6" width="2" height="1" fill="#dfe6ee"/>
-              <rect x="0" y="12" width="30" height="1" fill="#3a2e44"/>
-            </svg>
-          </div>
+          <div class="art"><img src="images/lanternfall-classes.png" alt="Lanternfall art: a Warrior, a Mage and a Rogue standing in a torch-lit dungeon hall" loading="lazy"></div>
           <h3 class="pix">3 CLASSES</h3>
           <p>Play as a Warrior, Mage or Rogue. Each class fights its own way.</p>
         </article>
         <article class="card">
-          <div class="art">
-            <svg viewBox="0 0 24 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="1" y="3" width="6" height="10" fill="#3a1414"/><rect x="1" y="7" width="6" height="6" fill="#e8452c"/>
-              <rect x="9" y="3" width="6" height="10" fill="#14243a"/><rect x="9" y="5" width="6" height="8" fill="#ffc145"/>
-              <rect x="17" y="3" width="6" height="10" fill="#1f1028"/><rect x="18" y="8" width="2" height="2" fill="#9a5bd1"/><rect x="20" y="10" width="2" height="2" fill="#9a5bd1"/><rect x="18" y="11" width="1" height="1" fill="#9a5bd1"/>
-            </svg>
-          </div>
+          <div class="art"><img src="images/lanternfall-specialize.png" alt="Lanternfall art: a hero in front of three glowing doorways, each a different color" loading="lazy"></div>
           <h3 class="pix">SPECIALIZE AT LV 10</h3>
-          <p>At level 10, choose one of three specializations for your class, powered by rage, energy or soul shards.</p>
+          <p>Reach level 10 and pick your path. Three specializations per class, each with its own abilities and playstyle.</p>
         </article>
         <article class="card">
-          <div class="art">
-            <svg viewBox="0 0 26 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="1" y="5" width="6" height="7" fill="#4f8a3c"/><rect x="0" y="6" width="1" height="2" fill="#4f8a3c"/><rect x="7" y="6" width="1" height="2" fill="#4f8a3c"/><rect x="2" y="7" width="1" height="1" fill="#ffc145"/><rect x="5" y="7" width="1" height="1" fill="#ffc145"/>
-              <rect x="10" y="9" width="5" height="3" fill="#7a6a6a"/><rect x="15" y="10" width="2" height="1" fill="#c99a9a"/><rect x="11" y="10" width="1" height="1" fill="#120818"/>
-              <rect x="19" y="4" width="6" height="8" fill="#7a1e14"/><rect x="20" y="2" width="1" height="2" fill="#e3c48a"/><rect x="23" y="2" width="1" height="2" fill="#e3c48a"/><rect x="20" y="6" width="1" height="1" fill="#ffc145"/><rect x="23" y="6" width="1" height="1" fill="#ffc145"/>
-              <rect x="0" y="12" width="26" height="1" fill="#3a2e44"/>
-            </svg>
-          </div>
+          <div class="art"><img src="images/lanternfall-deeper.png" alt="Lanternfall art: a goblin, a rat and a dragonkin guard in the dungeon" loading="lazy"></div>
           <h3 class="pix">GO DEEPER</h3>
           <p>Fight goblins, rats, bats and dragonkin floor by floor, and face the bosses waiting deeper in the dark.</p>
         </article>
         <article class="card">
-          <div class="art">
-            <svg viewBox="0 0 20 14" shape-rendering="crispEdges" aria-hidden="true">
-              <rect x="0" y="0" width="20" height="14" fill="#0c0810"/>
-              <rect x="7" y="3" width="6" height="6" fill="#5b3fa8"/><rect x="8" y="2" width="4" height="1" fill="#5b3fa8"/><rect x="8" y="9" width="4" height="1" fill="#5b3fa8"/><rect x="8" y="4" width="2" height="2" fill="#b7a0ff"/>
-              <rect x="6" y="10" width="8" height="2" fill="#5a3a1f"/>
-              <rect x="2" y="4" width="3" height="6" fill="#3a2e44"/><rect x="2" y="3" width="3" height="1" fill="#e3e3e3"/>
-            </svg>
-          </div>
+          <div class="art"><img src="images/lanternfall-elder.png" alt="Lanternfall art: the Elder and his crystal ball surrounded by bookshelves" loading="lazy"></div>
           <h3 class="pix">THE ELDER'S QUESTS</h3>
           <p>Visit the Elder and his crystal ball for quests that earn extra XP on your way down.</p>
         </article>
