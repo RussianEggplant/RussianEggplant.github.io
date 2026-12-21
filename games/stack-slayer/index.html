@@ -79,7 +79,7 @@ select{font:inherit;font-size:16px;padding:6px 8px;min-height:40px;border:2px so
   <h1>STACK<span>SLAYER</span></h1>
   <div class="cred">A Mango"Egg" Game</div>
   <p>Clear lines to hit the monster before its attack timer runs out. T-spins, Tetrises and Back-to-Backs hit hardest. Win, pick an upgrade, climb, and spend your gold at camp.</p>
-  <div class="btns"><button id="bStart">Start run</button><button class="ad" id="bDaily">Daily challenge</button></div>
+  <div class="btns"><button id="bStart">Start run</button><button class="ad" id="bDaily">Endless Fight</button></div>
   <div class="btns"><button class="alt" id="bShop">Camp shop</button><button class="alt" id="bHeroes">Heroes</button><button class="alt" id="bAch">Achievements</button><button class="alt" id="bSet">Settings</button></div>
   <p id="best" class="keys"></p>
   <p class="keys">← → move · ↑ / X rotate · Z rotate back · C hold · ↓ soft drop · Space hard drop · P pause · M music<br>Touch: drag to move, tap to rotate, flick down to drop, flick up to hold</p>
@@ -203,6 +203,41 @@ const I18N={
  "Ad not available":["Anuncio no disponible","Anúncio indisponível","Pub indisponible","Werbung nicht verfügbar","Реклама недоступна"],
  "Please try again later":["Inténtalo más tarde","Tente novamente mais tarde","Réessaie plus tard","Bitte später erneut versuchen","Попробуй позже"],
  "presents":["presenta","apresenta","présente","präsentiert","представляет"],
+ "Endless Fight":["Pelea sin fin", "Luta sem fim", "Combat sans fin", "Endloser Kampf", "Бесконечный бой"],
+ "ENDLESS FIGHT":["PELEA SIN FIN", "LUTA SEM FIM", "COMBAT SANS FIN", "ENDLOSER KAMPF", "БЕСКОНЕЧНЫЙ БОЙ"],
+ "The Mountain":["La Montaña", "A Montanha", "La Montagne", "Der Berg", "Гора"],
+ "Invincible":["Invencible", "Invencível", "Invincible", "Unbesiegbar", "Непобедим"],
+ "SCORE {0}":["PUNTOS {0}", "PONTOS {0}", "SCORE {0}", "PUNKTE {0}", "ОЧКИ {0}"],
+ "Score":["Puntos", "Pontos", "Score", "Punkte", "Очки"],
+ "High score":["Récord", "Recorde", "Record", "Rekord", "Рекорд"],
+ "Time":["Tiempo", "Tempo", "Temps", "Zeit", "Время"],
+ "Time played":["Tiempo jugado", "Tempo jogado", "Temps joué", "Spielzeit", "Время игры"],
+ "NEW HIGH SCORE!":["¡NUEVO RÉCORD!", "NOVO RECORDE!", "NOUVEAU RECORD !", "NEUER REKORD!", "НОВЫЙ РЕКОРД!"],
+ "CRUSHED!":["¡APLASTADO!", "ESMAGADO!", "ÉCRASÉ !", "ZERMALMT!", "РАЗДАВЛЕН!"],
+ "Endless best: {0}":["Récord sin fin: {0}", "Recorde sem fim: {0}", "Record sans fin : {0}", "Rekord endlos: {0}", "Рекорд боя: {0}"],
+ "Play again":["Jugar otra vez", "Jogar de novo", "Rejouer", "Nochmal", "Ещё раз"],
+ "STUNNED!":["¡ATURDIDO!", "ATORDOADO!", "ÉTOURDI !", "BETÄUBT!", "ОГЛУШЁН!"],
+ "+{0} HP":["+{0} HP", "+{0} HP", "+{0} PV", "+{0} HP", "+{0} HP"],
+ "Endless Grinder":["Sin Descanso", "Incansável", "Infatigable", "Unermüdlich", "Неутомимый"],
+ "Play 3 Endless Fights":["Juega 3 Peleas sin fin", "Jogue 3 Lutas sem fim", "Joue 3 Combats sans fin", "Spiele 3 endlose Kämpfe", "Сыграй 3 бесконечных боя"],
+ "Mountain Mover":["Mueve Montañas", "Move Montanhas", "Déplaceur de Montagnes", "Bergversetzer", "Двигатель гор"],
+ "Score 50,000 in Endless Fight":["Logra 50.000 puntos en Pelea sin fin", "Faça 50.000 pontos na Luta sem fim", "Fais 50 000 points en Combat sans fin", "Erziele 50.000 Punkte im endlosen Kampf", "Набери 50 000 очков в бесконечном бою"],
+ "Hah! That tickles!":["¡Ja! ¡Eso hace cosquillas!", "Há! Isso faz cócegas!", "Ha ! Ça chatouille !", "Haha! Das kitzelt!", "Ха! Щекотно!"],
+ "Stop it, I'm ticklish!":["¡Para, tengo cosquillas!", "Para, eu tenho cócegas!", "Arrête, je suis chatouilleux !", "Hör auf, ich bin kitzlig!", "Перестань, я боюсь щекотки!"],
+ "Was that supposed to hurt?":["¿Eso debía doler?", "Isso era pra doer?", "C'était censé faire mal ?", "Sollte das wehtun?", "Это должно было быть больно?"],
+ "Weak. So weak.":["Débil. Muy débil.", "Fraco. Muito fraco.", "Faible. Si faible.", "Schwach. So schwach.", "Слабо. Очень слабо."],
+ "Try harder, pebble.":["Esfuérzate más, piedrita.", "Se esforça mais, pedrinha.", "Force un peu, caillou.", "Streng dich an, Kieselchen.", "Старайся лучше, камешек."],
+ "I've felt stronger breezes.":["He sentido brisas más fuertes.", "Já senti brisas mais fortes.", "J'ai senti des brises plus fortes.", "Ich habe stärkere Brisen gespürt.", "Я чувствовал ветерки посильнее."],
+ "OOF! ...Okay, that one stung.":["¡UF! ...Vale, ese dolió.", "UFA! ...Tá, essa doeu.", "OUF ! ...D'accord, celui-là a piqué.", "UFF! ...Okay, das hat gezwickt.", "УФ! ...Ладно, это было больно."],
+ "What power is this?!":["¿¡Qué poder es este!?", "Que poder é esse?!", "Quelle est cette puissance ?!", "Was für eine Kraft ist das?!", "Что это за сила?!"],
+ "I am the Mountain. I do not fall.":["Soy la Montaña. No caigo.", "Eu sou a Montanha. Eu não caio.", "Je suis la Montagne. Je ne tombe pas.", "Ich bin der Berg. Ich falle nicht.", "Я — Гора. Я не падаю."],
+ "Still here, little stacker?":["¿Sigues aquí, pequeño apilador?", "Ainda aqui, pequeno empilhador?", "Encore là, petit empileur ?", "Immer noch da, kleiner Stapler?", "Всё ещё здесь, малыш?"],
+ "Feel the weight of the Mountain!":["¡Siente el peso de la Montaña!", "Sinta o peso da Montanha!", "Sens le poids de la Montagne !", "Spür das Gewicht des Berges!", "Почувствуй вес Горы!"],
+ "Did that hurt? Good.":["¿Te dolió? Bien.", "Doeu? Ótimo.", "Ça fait mal ? Tant mieux.", "Hat das wehgetan? Gut.", "Больно? Отлично."],
+ "Let's make this interesting.":["Hagamos esto interesante.", "Vamos deixar isso interessante.", "Rendons ça intéressant.", "Machen wir es spannend.", "Давай сделаем интереснее."],
+ "I've watched you so long, I'm a Tetris master now.":["Te he visto tanto que ya soy maestro del Tetris.", "Te observei tanto que agora sou mestre do Tetris.", "Je t'ai tant regardé que je suis maître du Tetris.", "Ich habe dir so lange zugesehen, jetzt bin ich Tetris-Meister.", "Я так долго смотрел, что стал мастером тетриса."],
+ "Let me help you with that. Hehe.":["Déjame ayudarte con eso. Jeje.", "Deixa eu te ajudar. Hehe.", "Laisse-moi t'aider. Héhé.", "Lass mich dir helfen. Hehe.", "Давай помогу. Хе-хе."],
+ "Master move, if I say so myself.":["Jugada maestra, si me permites.", "Jogada de mestre, modéstia à parte.", "Coup de maître, si je puis dire.", "Meisterzug, wenn ich das sagen darf.", "Ход мастера, скажу без ложной скромности."],
  "Language":["Idioma","Idioma","Langue","Sprache","Язык"],
  "Revive":["Revivir","Reviver","Revivre","Wiederbeleben","Воскреснуть"],
  "Reroll":["Cambiar","Trocar","Relancer","Neu würfeln","Обновить"],
@@ -460,6 +495,7 @@ const SPR={
  wisp:['............','.....cc.....','....cccc....','...cwwwwc...','..cwkwwkwc..','..cwwwwwwc..','..cwwkkwwc..','...cwwwwc...','...ccccc....','....ccc.c...','.....c......','......c.....'],
  lich:['...y.yy.y...','...yyyyyy...','...ssssss...','...sgssgs...','...ssssss...','....skks....','..pppppppp..','.pppppppppp.','.pp.pppp.pp.','.s..pppp..s.','....pppp....','...pppppp...'],
  willie:['.kkkk............kkkk..','kkkkkk..........kkkkkk.','kkkkkkkkkkkkkkkkkkkkkk.','.kkkkkkkkkkkkkkkkkkkk..','...kkkkkkkkkkkkkkkk....','...kkkkkkkkkkkkkkkk....','...kkffffkkkkffffkk....','...kffffffffffffffk....','...kffkffffffffkffk....','...kffkffffffffkffk....','...kffffffkkffffffk....','...kffffkkkkkkffffk....','....kkffffffffffkk.....','......kkkkkkkkkk.......','....kkkkkkkkkkkkkk.....','....kkkkkkkkkkkkkk.....','....kk.kkkkkkkk.kk.....','....kk.kkkkkkkk.kk.....','...kkk.kkkkkkkk.kkk....','......wwwwwwwwww.......','......wwkwwwwkwwkk.....','......wwwwwwwwww..k....','......wwww..wwww...k...','.......kk....kk....kk..','.......kk....kk.....kk.','....wwwwww..wwwwww....k','....wwwwww..wwwwww.....'],
+ mountain:['.cc......cc.','.ccllllllcc.','osswkkksssso','ossssccsssdo','osssccccssdo','ossssccsssdo','occsssssscco','odsssddsssdo','.osss..ssso.','.olss..sslo.','.oooo..oooo.','............'],
  mage:['.....hh.....','....hhhh....','...hhyhhh...','..hhhhhhhh..','...ffffff...','...fkffkf...','...wwwwww...','.s.bbwwbb...','.sbbbbbbbb..','.s.bbbbbb...','.s.bbbbbb...','.s.bb..bb...'],
  rogue:['....hhhh....','...hhhhhh...','..hhddddhh..','..hdyddydh..','..hhddddhh..','...hhhhhh...','..bbblllbb..','.bbblllllbb.','s.bbllllbb.s','...bbbbbb...','...ll..ll...','..lll..lll..']
 };
@@ -475,7 +511,7 @@ const BOSS={name:'Brick Golem',spr:'golem',pal:{s:'#8a7f9e',y:'#ffd23d',d:'#4e45
 ROSTER[1].ab='blind';ROSTER[3].ab='steal';ROSTER[4].ab='crunch';
 ROSTER.push({name:'Will-o-Wisp',spr:'wisp',pal:{c:'#7fe0ff',w:'#e8fbff',k:K},hp:110,atk:10,every:8,junk:1,ab:'haze'});
 const LICH={name:'Lich King',spr:'lich',pal:{y:'#ffd23d',s:'#e9e4d8',g:'#7ee06a',k:K,p:'#5a2d82'},hp:300,atk:18,every:10,junk:1,boss:true,ab:'curse'};
-const ABTXT={blind:'Attack hides your Next',steal:'Attack steals your Hold',crunch:'Attack breaks your chain',haze:'Attack hides your ghost',quake:'Enrages at half HP',curse:'Curses you with S/Z pieces'};
+const ABTXT={invincible:'Invincible',blind:'Attack hides your Next',steal:'Attack steals your Hold',crunch:'Attack breaks your chain',haze:'Attack hides your ghost',quake:'Enrages at half HP',curse:'Curses you with S/Z pieces'};
 const MENU_MOB={...ROSTER[0],flash:0,jolt:0};
 const HERO={spr:'hero',pal:{r:'#e8453c',s:'#b8c0d8',d:'#5a6380',k:K,b:'#3a5bd6',y:'#ffd23d'},flash:0,jolt:0};
 
@@ -551,8 +587,9 @@ const ACH=[
  {id:'spin25',  name:'Spin Doctor',   desc:'Land 25 T-spins',                   gold:150,stat:'tspins',goal:25},
  {id:'tet50',   name:'Tetris Master', desc:'Clear 50 Tetrises',                 gold:200,stat:'tetrises',goal:50},
  {id:'hunt100', name:'Monster Hunter',desc:'Defeat 100 monsters',               gold:200,stat:'kills',goal:100},
- {id:'daily3',  name:'Daily Grinder', desc:'Play 3 daily challenges',           gold:100,stat:'dailies',goal:3},
+ {id:'daily3',  name:'Endless Grinder',desc:'Play 3 Endless Fights',           gold:100,stat:'dailies',goal:3},
  {id:'rich',    name:'Treasure Hoard',desc:'Earn 1000 gold from runs',          gold:100,stat:'gold',goal:1000},
+ {id:'mountain',name:'Mountain Mover',desc:'Score 50,000 in Endless Fight',gold:250},
  {id:'legend',  name:'Eggplant Legend',desc:'Unlock every other achievement',   reward:'Eggplant Knight'}
 ];
 const toastQ=[];let toastOn=false;
@@ -576,13 +613,14 @@ let state='menu',S=null,bpm=120,step=0,nextStep=0,events=[],lastBeatT=-9,shake=0
 const emptyRow=()=>Array(COLS).fill(null);
 
 function newRun(daily){
-  ensureAudio();daily=daily===true;rng=daily?mulberry(today()):Math.random;
-  const P=daily?{}:store.get('perm',{}),lv=id=>P[id]|0,hp=100+10*lv('hp');   // daily = no camp perks, fair for everyone
+  ensureAudio();const endless=daily==='endless';daily=false;rng=Math.random;
+  const P=endless?{}:store.get('perm',{}),lv=id=>P[id]|0,hp=100+10*lv('hp');   // daily = no camp perks, fair for everyone
   S={board:null,bag:[],cur:null,next:null,hold:null,floor:0,hp,maxHp:hp,armor:0,slow:0,leech:0,junkBlock:0,
      dmgMul:1+.08*lv('dmg'),chainBonus:.25,chainGrace:0,missDrops:0,tetrisMul:1,tspinMul:1,secondWind:0,windLeft:0,b2b:false,curse:0,
      goldMul:1+.15*lv('gold'),healAfter:12+10*lv('potion'),nChoices:3+lv('choice'),gold:0,banked:0,doubled:false,daily,
      chain:0,lines:0,dealt:0,kills:0,tspins:0,tetrises:0,revived:false,enemy:null,eTimer:0,blindT:0,hazeT:0,track:TRACKS[0]};
-  S.next=pull();nextFloor();
+  Object.assign(S,{endless,score:0,time:0,stunT:0,jT:0,sabT:null,junkOn:false,bRef:null,bFull:false,say:null,sayT:0,sayCD:0,sayNext:8,sg:0});
+  S.next=pull();if(endless)startEndless();else nextFloor();
 }
 function nextFloor(){
   S.floor++;S.enemy=makeEnemy(S.floor);S.eTimer=S.enemy.every*(1+S.slow);
@@ -616,7 +654,7 @@ function move(dx){const c=S.cur;if(hit(c.m,c.x+dx,c.y))return false;c.x+=dx;S.la
 function soft(){const c=S.cur;if(!hit(c.m,c.x,c.y+1)){c.y++;S.lockT=0;S.gT=0;S.lastRot=false}}
 const grav=()=>Math.max(.06,.95*Math.pow(.88,S.floor-1));   // seconds per row, speeds up each floor
 function update(dt){
-  const pn=performance.now();S.blindT-=dt;S.hazeT-=dt;
+  const pn=performance.now();S.blindT-=dt;S.hazeT-=dt;if(S.endless){endlessTick(dt);if(state!=='play')return}
   while(dasDir&&pn>=nextShift){if(!move(dasDir)){nextShift=pn+ARR;break}nextShift+=ARR}
   const iv=softHeld?Math.min(.03,grav()):grav();
   S.gT+=dt;
@@ -642,7 +680,7 @@ function lock(){
 }
 function fx(rows){flashRows=rows;flashT=performance.now();
   for(const r of rows)for(let i=0;i<14;i++)parts.push({x:BX+Math.random()*COLS*CS,y:BY+r*CS+CS/2,vx:(Math.random()-.5)*6,vy:-Math.random()*5,col:['#ffd23d','#fff','#3de0ff','#ff9a3d'][i%4],life:1})}
-function attack(n,tsp){
+function attack(n,tsp){if(S.endless)return endlessHit(n,tsp);
   const e=S.enemy,hard=n===4||tsp,b2b=hard&&S.b2b,pc=S.board.every(r=>r.every(v=>!v));
   let dmg=(tsp?[0,30,60,90][n]:[0,10,24,42,70][n])*(1+S.chainBonus*S.chain)*S.dmgMul;
   if(n===4){dmg*=S.tetrisMul;S.tetrises++;stat('tetrises');unlock('quad')}
@@ -680,6 +718,68 @@ function deathBurst(){const e=S.enemy,rows=SPR[e.spr],px=10,cx=PX+PW/2,cy=BY+112
   S.pendG=Math.round((10+S.floor*3)*(e.boss?3:1)*S.goldMul);S.gold+=S.pendG;
   for(let i=0;i<10;i++)coins.push({x:cx,y:cy,vx:(Math.random()-.5)*8,vy:-Math.random()*8-2,t0:performance.now()+350+i*45,val:S.pendG/10});
   flashAll=.7;shake=12;if(A){tone(A.currentTime,mf(45),.5,'sawtooth',.22,900);noise(A.currentTime,.4,600,'lowpass',.5)}}
+
+// ================= ENDLESS FIGHT: survive The Mountain, score as high as you can =================
+const MOUNTAIN={name:'The Mountain',spr:'mountain',pal:{o:'#1a1626',s:'#6b6390',l:'#9a93c0',d:'#4a4468',c:'#7fe6ff',k:'#141020',w:'#ffffff'},hp:1,atk:10,every:15,junk:0,ab:'invincible',inv:true};
+COLORS.M='#b8b0e0';   // stones The Mountain drops on you
+const SAY={
+ hit:["Hah! That tickles!","Stop it, I'm ticklish!","Was that supposed to hurt?","Weak. So weak.","Try harder, pebble.","I've felt stronger breezes."],
+ stun:["OOF! ...Okay, that one stung.","What power is this?!"],
+ idle:["I am the Mountain. I do not fall.","Still here, little stacker?"],
+ taunt:["Feel the weight of the Mountain!","Did that hurt? Good."],
+ junk:["Let's make this interesting."],
+ sab:["I've watched you so long, I'm a Tetris master now.","Let me help you with that. Hehe.","Master move, if I say so myself."]};
+const pick=a=>a[Math.random()*a.length|0];
+const fmtT=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
+function say(t,force){if(!force&&S.sayCD>0)return;S.say=t;S.sayT=3.4;S.sayCD=4}
+function startEndless(){
+  S.floor=1;S.enemy={...MOUNTAIN,maxHp:Infinity,hp:Infinity,flash:0,jolt:0,lunge:0,enraged:false};S.eTimer=15;
+  S.board=Array.from({length:ROWS},emptyRow);S.chain=0;S.windLeft=0;S.blindT=0;S.hazeT=0;S.tookHit=false;
+  S.track=TRACKS[3];bpm=S.track.bpm;ensureAudio();step=0;nextStep=A.currentTime+.2;events=[];floats=[];shake=0;
+  S.introT=performance.now();S.stopT=.6;S.goldShow=S.gold;S.dispHp=S.hp;S.sayNext=8;
+  state='play';hideAll();lastT=performance.now();spawn();say(pick(SAY.idle),true)}
+function endlessHit(n,tsp){   // clearing lines: big "damage" (he doesn't care), score, healing, Tetris stun
+  const hard=n===4||tsp,b2b=hard&&S.b2b,pc=S.board.every(r=>r.every(v=>!v));
+  let pts=(tsp?[0,800,1200,1600][n]:[0,100,300,500,800][n])*(1+.25*S.chain);if(b2b)pts*=1.5;if(pc)pts+=2000;pts=Math.round(pts);
+  if(n===4){S.tetrises++;stat('tetrises');unlock('quad')}if(tsp){S.tspins++;stat('tspins');unlock('tspin1')}
+  if(b2b)unlock('b2b');if(pc)unlock('pc');
+  S.b2b=hard;S.missDrops=0;S.chain++;if(S.chain>=5)unlock('chain5');S.lines+=n;S.score+=pts;if(S.score>=50000)unlock('mountain');
+  const heal=[0,10,20,30,50][n];S.hp=Math.min(S.maxHp,S.hp+heal);
+  const fake=Math.round([0,10,24,42,70][n]*(1+.25*S.chain));S.dealt+=fake;launch(n,hard||pc,fake);HERO.lunge=-.7;
+  const tag=pc?'PERFECT CLEAR!':tsp?['','T-SPIN SINGLE','T-SPIN DOUBLE','T-SPIN TRIPLE'][n]:n===4?'TETRIS!':'';
+  if(tag)floatAt((b2b?'B2B ':'')+tr(tag),pc?'#ffd23d':tsp?'#d08cff':'#3de0ff',BX+COLS*CS/2,BY+250,34);
+  floatAt('+'+pts,'#ffd23d',BX+COLS*CS/2,BY+300,28);
+  floatAt(tr('+{0} HP',heal),'#4cbf4a',PX+70,BY+380,22);
+  tone(A.currentTime,mf(64+n*3),.25,'square',.15,3000);noise(A.currentTime,.12,1200,'bandpass',.4);
+  if(hard||pc){shake=8;flashAll=pc?1:.45;S.stopT=.09;tone(A.currentTime+.08,mf(76+n*2),.35,'square',.13,4000)}
+  if(n===4){S.stunT=2;floatAt(tr('STUNNED!'),'#ffd23d',PX+PW/2,BY+90,26);setTimeout(()=>S&&S.endless&&say(pick(SAY.stun),true),400)}
+  else if(Math.random()<.45)setTimeout(()=>S&&S.endless&&say(pick(SAY.hit)),400)}
+function junkGrow(k){   // a junk row builds up a block or two at a time; once complete, the next one starts
+  for(let i=0;i<k;i++){
+    if(S.board[ROWS-1]!==S.bRef||S.bFull){
+      if(S.board[0].some(v=>v)){results();return}
+      S.board.shift();const r=emptyRow();S.board.push(r);S.bRef=r;S.bHole=Math.random()*COLS|0;S.bFull=false}
+    const r=S.bRef,open=[];for(let c=0;c<COLS;c++)if(!r[c]&&c!==S.bHole)open.push(c);
+    if(!open.length){S.bFull=true;continue}
+    r[open[Math.random()*open.length|0]]='G';if(open.length===1)S.bFull=true;
+    while(S.cur&&S.cur.y>-2&&hit(S.cur.m,S.cur.x,S.cur.y))S.cur.y--}}
+function sabotage(){   // The Mountain "plays" too: plugs your deepest well with stones
+  const h=c=>{for(let r=0;r<ROWS;r++)if(S.board[r][c])return r;return ROWS};
+  let best=0;for(let c=1;c<COLS;c++)if(h(c)>h(best))best=c;
+  const top=h(best);let placed=0;
+  for(let i=1;i<=2;i++){const r=top-i;if(r<3)break;
+    if(S.cur&&S.cur.m.some((row,rr)=>row.some((v,cc)=>v&&S.cur.y+rr===r&&S.cur.x+cc===best)))break;
+    S.board[r][best]='M';placed++}
+  if(placed){say(pick(SAY.sab),true);shake=6;noise(A.currentTime,.2,400,'lowpass',.4)}}
+function endlessTick(dt){
+  S.time+=dt;S.floor=1+Math.floor(S.time/75);   // pieces fall faster every 75 seconds
+  S.sayT-=dt;if(S.say&&S.sayT<=0)S.say=null;S.sayCD-=dt;
+  S.sayNext-=dt;if(S.sayNext<=0){S.sayNext=18+Math.random()*12;say(pick(SAY.idle))}
+  if(S.score>=2000){if(!S.junkOn){S.junkOn=true;S.jT=4;say(SAY.junk[0],true)}
+    S.jT-=dt;if(S.jT<=0){S.jT=Math.max(2.5,10-S.score/4000);junkGrow(1+Math.min(2,Math.floor(S.score/15000)))}}
+  if(S.time>=360||S.score>=30000){if(S.sabT==null)S.sabT=3;S.sabT-=dt;if(S.sabT<=0){S.sabT=Math.max(8,20-S.time/120);sabotage()}}}
+function endStats(earned){const best=store.get('endlessBest',0);
+  return `${tr('Score')} <b>${S.score}</b> · ${tr('High score')} ${best}<br>${tr('Time played')} <b>${fmtT(S.time)}</b><br>${tr('Lines')} ${S.lines} · T-spins ${S.tspins} · Tetrises ${S.tetrises}<br><b>${tr('+{0} gold',earned)}</b>`}
 function killEnemy(){state='dying';setTimeout(()=>{if(state!=='dying')return;if(!S.enemy.dead)deathBurst();setTimeout(()=>{if(state==='dying')victory()},900)},450)}
 function enemyAttack(){
   const e=S.enemy,dmg=Math.max(0,e.atk-S.armor);
@@ -698,6 +798,7 @@ function enemyAttack(){
   else if(e.ab==='crunch'&&S.chain){S.chain=0;floatAt(tr('CHAIN BROKEN'),'#ff9a3d',AX,AY)}
   else if(e.ab==='haze'){S.hazeT=8;float(tr('HAZE: no ghost'),'#7fe0ff')}
   else if(e.ab==='curse'){S.curse=2;float(tr('CURSED: S/Z'),'#d08cff')}
+  if(S.endless){e.atk=10+2*Math.floor(S.time/90);e.every=+Math.max(7,15-S.time/60).toFixed(1);if(Math.random()<.5)say(pick(SAY.taunt))}
   if(S.hp<=0){results();return}
   S.eTimer=e.every*(1+S.slow);
 }
@@ -738,10 +839,10 @@ function onStep(e){
 // ---------- Screens ----------
 function show(id){hideAll();$(id).classList.add('on')}
 function hideAll(){for(const o of document.querySelectorAll('.ov:not(#ad)'))o.classList.remove('on')}
-function renderMenu(){const b=store.get('bestFloor',0),d=store.get('daily_'+today(),0);
-  $('best').textContent=(b?tr('Best floor {0}',b)+'  ·  ':'')+tr('{0} gold',store.get('gold',0))+(d?'  ·  '+tr("Today's daily: floor {0}",d):'')}
+function renderMenu(){const b=store.get('bestFloor',0),d=store.get('endlessBest',0);
+  $('best').textContent=(b?tr('Best floor {0}',b)+'  ·  ':'')+tr('{0} gold',store.get('gold',0))+(d?'  ·  '+tr('Endless best: {0}',d):'')}
 $('bStart').onclick=()=>newRun(false);
-$('bDaily').onclick=()=>newRun(true);
+$('bDaily').onclick=()=>newRun('endless');
 function renderShop(){const P=store.get('perm',{}),g=store.get('gold',0);$('shopGold').textContent=tr('You have {0} gold',g);
   $('shopList').innerHTML=PERMS.map(p=>{const l=P[p.id]|0,max=l>=p.max,c=p.cost(l);
     return `<button data-id="${p.id}"${max||g<c?' disabled':''}><span><b>${tr(p.name)}</b><small>${tr(p.desc)} · ${tr('level')} ${l}/${p.max}</small></span><b>${max?tr('MAX'):c+'g'}</b></button>`}).join('')}
@@ -798,20 +899,20 @@ $('bResume').onclick=resume;
 $('bQuit').onclick=()=>{state='menu';S=null;if(A)A.resume();show('menu');renderMenu()};
 function pause(){if(state!=='play')return;state='pause';HK.l=HK.r=0;dasDir=0;softHeld=false;A.suspend();show('pause')}
 function resume(){hideAll();A.resume().then(()=>{state='play';lastT=performance.now()})}
-function results(){
+function results(){if(S.endless){const g=Math.floor(S.score/250)-S.sg;S.gold+=g;S.sg+=g}   // endless: 1 gold per 250 points
   state='over';
   const earned=S.gold-S.banked;S.banked=S.gold;store.set('gold',store.get('gold',0)+earned);stat('gold',earned);
-  if(S.daily&&!S.dailyCounted){S.dailyCounted=true;stat('dailies')}
-  if(S.daily){const k='daily_'+today();store.set(k,Math.max(store.get(k,0),S.floor))}
-  store.set('bestFloor',Math.max(store.get('bestFloor',0),S.floor));store.set('bestDmg',Math.max(store.get('bestDmg',0),S.dealt));
-  $('rTitle').textContent=tr('DEFEATED');
-  $('rStats').innerHTML=`${tr('Fell on floor {0} to {1}','<b>'+S.floor+'</b>',tr(S.enemy.name))}<br>${tr('Enemies slain')} ${S.kills} · ${tr('Lines')} ${S.lines} · ${tr('Damage')} ${S.dealt}<br>T-spins ${S.tspins} · Tetrises ${S.tetrises}<br><b>${tr('+{0} gold',earned)}</b>${S.daily?' · '+tr('Daily challenge'):''}`;
+  if(S.endless&&!S.dailyCounted){S.dailyCounted=true;stat('dailies')}
+  let newBest=false;if(S.endless){const b=store.get('endlessBest',0);if(S.score>b){store.set('endlessBest',S.score);newBest=b>0}}
+  if(!S.endless)store.set('bestFloor',Math.max(store.get('bestFloor',0),S.floor));store.set('bestDmg',Math.max(store.get('bestDmg',0),S.dealt));
+  $('rTitle').textContent=tr(newBest?'NEW HIGH SCORE!':S.endless?'CRUSHED!':'DEFEATED');
+  $('rStats').innerHTML=S.endless?endStats(earned):`${tr('Fell on floor {0} to {1}','<b>'+S.floor+'</b>',tr(S.enemy.name))}<br>${tr('Enemies slain')} ${S.kills} · ${tr('Lines')} ${S.lines} · ${tr('Damage')} ${S.dealt}<br>T-spins ${S.tspins} · Tetrises ${S.tetrises}<br><b>${tr('+{0} gold',earned)}</b>${S.daily?' · '+tr('Daily challenge'):''}`;
   const B=$('rBtns');B.innerHTML='';
   const btn=(txt,fn,cls)=>{const b=document.createElement('button');b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;B.appendChild(b)};
   if(!S.revived)btn(tr(ADFREE?'Revive':'Revive (watch ad)'),()=>Ads.rewarded(ok=>ok&&revive()),'ad');
   if(!ADFREE&&!S.doubled&&earned>0)btn(tr('Double gold (watch ad)'),function(){const b=this;Ads.rewarded(ok=>{if(ok){S.doubled=true;
     store.set('gold',store.get('gold',0)+earned);b.remove();$('rStats').innerHTML+='<br><b>'+tr('Gold doubled!')+'</b>'}})},'ad');
-  btn(tr('New run'),()=>Ads.commercial(()=>newRun(S.daily)));
+  btn(tr(S.endless?'Play again':'New run'),()=>Ads.commercial(()=>newRun(S.endless?'endless':false)));
   btn(tr('Menu'),()=>{state='menu';S=null;show('menu');renderMenu()},'alt');
   show('result');
 }
@@ -927,7 +1028,7 @@ function draw(){
   // floor banner
   X.fillStyle='#000';X.fillRect(BX+84,4,152,34);X.fillStyle='#7a1f2a';X.fillRect(BX+87,7,146,28);
   X.fillStyle='#a8323f';X.fillRect(BX+87,7,146,4);
-  text((S.daily?tr('DAILY')+'  ':'')+tr('FLOOR {0}',S.floor),BX+160,29,S.daily?16:20,'#ffd23d','center',true);
+  text(S.endless?tr('SCORE {0}',S.score):tr('FLOOR {0}',S.floor),BX+160,29,S.endless?16:20,'#ffd23d','center',true);
   for(const tx of[BX+46,BX+274]){const f=Math.sin(pn0/70+tx)*2;   // torches
     X.fillStyle='#000';X.fillRect(tx-5,14,10,22);X.fillStyle='#6b4423';X.fillRect(tx-3,16,6,20);
     X.fillStyle='rgba(255,154,61,.25)';X.beginPath();X.arc(tx,8,16+f,0,7);X.fill();
@@ -947,20 +1048,27 @@ function draw(){
   const warn=S.eTimer<1.5&&state==='play'&&!e.dead;   // attack tell: red pulse + shaking
   if(warn){e.jolt=Math.max(e.jolt,2.5);X.fillStyle=`rgba(255,40,40,${.15+.15*Math.sin(performance.now()/60)})`;X.fillRect(PX+14,ey+52,PW-28,148)}
   if(!e.dead)sprite(e,cx,ey+124+Math.sin(performance.now()/320)*4,10);e.flash*=.85;e.jolt*=.85;e.lunge=(e.lunge||0)*.88;
+  if(S.stunT>0){const t=performance.now()/200;for(let i=0;i<4;i++){const a=t+i*1.57;X.fillStyle='#ffd23d';X.fillRect(cx+Math.cos(a)*46-4,ey+70+Math.sin(a)*10-4,8,8)}}
+  if(S.endless&&S.say){X.font='600 15px "Pixelify Sans",monospace';const words=tr(S.say).split(' '),lines=[''],mw=PW-60;   // speech bubble
+    for(const w of words){const t=(lines[lines.length-1]+' '+w).trim();if(X.measureText(t).width>mw&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t}
+    const bw=PW-40,bh=lines.length*18+12,bx=PX+20,by=ey+56;X.fillStyle='#000';X.beginPath();X.roundRect(bx-2,by-2,bw+4,bh+4,8);X.fill();
+    X.fillStyle='#fff6dd';X.beginPath();X.roundRect(bx,by,bw,bh,7);X.fill();X.beginPath();X.moveTo(cx+8,by+bh);X.lineTo(cx+20,by+bh+12);X.lineTo(cx+28,by+bh);X.fill();
+    X.fillStyle='#3a2414';X.textAlign='center';lines.forEach((l,i)=>X.fillText(l,cx,by+20+i*18))}
   if(warn)text('!',cx+80,ey+140,44,'#ff5a5f','center',true);
   if(e.ab)label(tr(ABTXT[e.ab]),cx,ey+72,'center','#f8ecce');
   const st=performance.now()-(S.slashT||-1e4);
   if(st<260){const k=st/260;X.strokeStyle=`rgba(255,240,180,${1-k})`;X.lineWidth=10*(1-k)+2;X.lineCap='round';
     X.beginPath();X.moveTo(cx-60+k*20,ey+80);X.lineTo(cx+60-k*20,ey+170);X.stroke()}
   X.strokeStyle='#6b4423';X.lineWidth=3;X.strokeRect(PX+14,ey+52,PW-28,148);
+  if(e.inv){bar(PX+16,ey+214,PW-32,22,1,'#8a7f9e');text('HP  ∞',cx,ey+231,16,'#fff','center',true)}else{
   const hv=e.hpShow??e.hp;   // HP drops when the orbs land, not before
   e.disp=e.disp==null?hv:e.disp+(hv-e.disp)*.06;   // white "lost HP" trail behind the red bar
   bar(PX+16,ey+214,PW-32,22,e.disp/e.maxHp,'#fff');X.fillStyle='#d93a32';X.fillRect(PX+16,ey+214,(PW-32)*hv/e.maxHp,22);
   X.fillStyle='rgba(255,255,255,.35)';X.fillRect(PX+16,ey+214,(PW-32)*hv/e.maxHp,3);
-  text('HP  '+hv+' / '+e.maxHp,cx,ey+231,16,'#fff','center',true);
+  text('HP  '+hv+' / '+e.maxHp,cx,ey+231,16,'#fff','center',true)}
   const tf=S.eTimer/(e.every*(1+S.slow)),rows=Math.max(0,e.junk-S.junkBlock),danger=S.eTimer<2;
   bar(PX+16,ey+248,PW-32,22,1-tf,danger?'#d93a32':'#e88a2a');
-  text(tr(danger?'ATTACK IN {0}s':'Attack in {0}s',S.eTimer.toFixed(1)),cx,ey+265,16,'#fff','center',true);
+  text(S.stunT>0?tr('STUNNED!'):tr(danger?'ATTACK IN {0}s':'Attack in {0}s',S.eTimer.toFixed(1)),cx,ey+265,16,'#fff','center',true);
   label(tr('Hits for {0}',Math.max(0,e.atk-S.armor))+(rows?'  ·  '+tr(rows>1?'+{0} junk rows':'+{0} junk row',rows):''),cx,ey+290,'center');
 
   // hero card
@@ -989,8 +1097,8 @@ function draw(){
   label(tr('Chain'),qx,ny+28,'center');
   text('×'+S.chain,qx,ny+86,42,S.chain>1?'#b8322c':'rgba(58,36,20,.3)','center');
   if(S.b2b)label(tr('B2B ready'),qx,ny+118,'center','#7a3fbf');
-  label(tr('Damage dealt'),qx,ny+nh2-38,'center');
-  text(String(S.dealt),qx,ny+nh2-14,22,'#3a2414','center');
+  label(tr(S.endless?'Time':'Damage dealt'),qx,ny+nh2-38,'center');
+  text(S.endless?fmtT(S.time):String(S.dealt),qx,ny+nh2-14,22,'#3a2414','center');
 
   // effects layer: particles, orbs, coins, claw marks, low-HP pulse, screen flash, floor intro
   const pe=performance.now();
@@ -1014,7 +1122,7 @@ function draw(){
   const it=pe-(S.introT||-1e4);
   if(it<1600){const k=it<300?it/300:it>1300?1-(it-1300)/300:1,ease=1-Math.pow(1-k,3),off=(1-ease)*-220;
     X.globalAlpha=ease;X.fillStyle='rgba(0,0,0,.6)';X.fillRect(0,300,W,110);X.fillStyle=S.enemy.boss?'#8e1f24':'#6b4423';X.fillRect(0,306,W,98);
-    text(tr('FLOOR {0}',S.floor),W/2+off,348,30,'#ffd23d','center',true);text((S.enemy.boss?tr('BOSS')+' · ':'')+tr(S.enemy.name),W/2-off,390,24,'#f8ecce','center',true);X.globalAlpha=1}
+    text(S.endless?tr('ENDLESS FIGHT'):tr('FLOOR {0}',S.floor),W/2+off,348,30,'#ffd23d','center',true);text((S.enemy.boss?tr('BOSS')+' · ':'')+tr(S.enemy.name),W/2-off,390,24,'#f8ecce','center',true);X.globalAlpha=1}
 
   // floating numbers
   const pn=performance.now();floats=floats.filter(f=>pn-f.t0<1000);
@@ -1030,7 +1138,7 @@ function loop(){
     if(S.stopT>0)S.stopT-=dt;          // hit-stop: a tiny freeze on big hits
     else{
       if(state==='play')update(dt);
-      if(state==='play'){S.eTimer-=dt;if(S.eTimer<=0)enemyAttack()}
+      if(state==='play'){if(S.stunT>0)S.stunT-=dt;else S.eTimer-=dt;if(S.eTimer<=0)enemyAttack()}
     }
   }
   draw();
