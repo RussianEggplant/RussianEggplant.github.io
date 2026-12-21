@@ -371,6 +371,7 @@ addEventListener('keydown',e=>{
   else if(state==='over'){if(c==='KeyR'&&canRevive())revive();else if(c==='Enter'||c==='Space')retry();else if(c==='Escape')toMenu();}
 });
 addEventListener('keyup',e=>{keys[e.code]=false;});
+window.MEGameState=()=>state;
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;joy=null;if(state==='play')state='pause';});
 function toLogical(e){const r=cv.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*W,y:(e.clientY-r.top)/r.height*H};}
 const inside=(p,b)=>p.x>=b.x&&p.x<=b.x+b.w&&p.y>=b.y&&p.y<=b.y+b.h;
@@ -641,6 +642,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tAll+=dt;
 requestAnimationFrame(loop);
 }
 </script>
+<script src="../../js/i18n.js"></script>
 <script src="../../js/scores.js"></script>
 <script>MEScores.watch('tiny-dungeon-dash',{'deepest-floor':function(){return +localStorage.getItem('tdd_best')||0},'endless-climb':function(){return +localStorage.getItem('tdd_climb')||0}});</script>
 <script src="../../js/arcade.js"></script>
@@ -648,5 +650,7 @@ requestAnimationFrame(loop);
  marquee:'linear-gradient(180deg,#ff4f9a,#ff9b2f 55%,#ffd75e)',marqueeText:'#fff8d8',marqueeShadow:'3px 3px 0 #5a0f3a,0 0 10px #ff4f9a',
  controls:function(c,a){c.appendChild(a.joystick(a.desk?'MOVE · WASD / ARROWS':'MOVE'));var r=a.el('div',{class:'arc-row'});
   r.appendChild(a.holdBtn('▶','big',' ','Space',a.desk?'DASH · SPACE':'DASH'));c.appendChild(r);}});</script>
+<script src="../../js/quit.js"></script>
+<script>MEQuit.init(function(){return window.MEGameState&&MEGameState()==='title'});</script>
 </body>
 </html>

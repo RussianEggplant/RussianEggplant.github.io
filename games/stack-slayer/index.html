@@ -609,7 +609,7 @@ const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],T:[[0,
   S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]]};
 const COLORS={I:'#3de0ff',O:'#ffd23d',T:'#b45cff',S:'#c6ff3d',Z:'#ff5a5f',J:'#4d7bff',L:'#ff9a3d',G:'#5a4a78'};
 let flashRows=[],flashT=-1e4,parts=[],orbs=[],coins=[],motes=[],flashAll=0,bump=0;
-let state='menu',S=null,bpm=120,step=0,nextStep=0,events=[],lastBeatT=-9,shake=0,hurt=0,floats=[],SC=1,lastT=0,choices=[];
+let state='menu',S=null,bpm=120,step=0,nextStep=0,events=[],lastBeatT=-9,shake=0,hurt=0,floats=[],SC=1,lastT=0,choices=[];window.MEGameState=()=>state;
 const emptyRow=()=>Array(COLS).fill(null);
 
 function newRun(daily){
@@ -1149,6 +1149,7 @@ addEventListener('keydown',e=>{if(!$('splash').hidden&&!$('splash').classList.co
 renderMenu();loop();cgInit();
 }
 </script>
+<script src="../../js/i18n.js"></script>
 <script src="../../js/scores.js"></script>
 <script>MEScores.watch('stack-slayer',{'deepest-floor':function(){return +JSON.parse(localStorage.getItem('stackslayer_bestFloor')||'0')||0},'endless-score':function(){return +JSON.parse(localStorage.getItem('stackslayer_endlessBest')||'0')||0}});</script>
 <script src="../../js/arcade.js"></script>
@@ -1167,5 +1168,7 @@ renderMenu();loop();cgInit();
   rr.appendChild(a.holdBtn('⟳','big arc-yel','ArrowUp','ArrowUp',a.desk?'ROTATE · ↑ / X':'ROTATE',['KeyX','KeyW']));
   rr.appendChild(a.holdBtn('⤓','big',' ','Space',a.desk?'DROP · SPACE':'DROP'));
   R.appendChild(rr);c.appendChild(R);}});</script>
+<script src="../../js/quit.js"></script>
+<script>MEQuit.init(function(){return window.MEGameState&&MEGameState()==='menu'&&document.getElementById('menu').classList.contains('on')});</script>
 </body>
 </html>

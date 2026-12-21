@@ -353,7 +353,7 @@ const initAudio=()=>{if(ac)return;try{ac=new (window.AudioContext||window.webkit
 function beep(f,d,type,v,slide){if(!ac||save.mute)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f,n);if(slide)o.frequency.exponentialRampToValueAtTime(slide,n+d);g.gain.setValueAtTime(v||.04,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
 
 /* ---------- state ---------- */
-let st='title',bigLantern=false;
+let st='title',bigLantern=false;window.MEGameState=()=>st;
 let P,plats,oils,parts,cam,dark,light,maxLight,top,maxH,revived,t,started,lastPlat,why,embs,run,zone,banner,banked,lastEarn=0;
 const keys={l:0,r:0,j:0};let jp=false;
 let shake=0,ox=0,oy=0,danger=0,hb=0,achT=0;
@@ -749,6 +749,7 @@ window.claude?.hot?.snapshot(()=>({best}));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<script src="../../js/i18n.js"></script>
 <script src="../../js/scores.js"></script>
 <script>MEScores.watch('lantern-climb',{'furthest-climb':function(){return +localStorage.getItem('lc_best')||0},'total-embers':function(){var s=JSON.parse(localStorage.getItem('lc_save')||'{}');return (s.stats&&s.stats.emb)||0}});</script>
 <style>
@@ -794,5 +795,7 @@ bs.forEach(function(b){var c=b.getAttribute('data-code');[c].concat((b.getAttrib
 window.addEventListener('keydown',function(e){if(e.isTrusted&&map[e.code])map[e.code].classList.add('on')},true);
 window.addEventListener('keyup',function(e){if(e.isTrusted&&map[e.code])map[e.code].classList.remove('on')},true);
 window.addEventListener('blur',function(){bs.forEach(function(b){b.classList.remove('on')})});})();</script>
+<script src="../../js/quit.js"></script>
+<script>MEQuit.init(function(){var h=function(id){var e=document.getElementById(id);return !e||e.hidden};return window.MEGameState&&MEGameState()==='title'&&h('shop')&&h('achO')&&h('splash')&&h('ad')});</script>
 </body>
 </html>

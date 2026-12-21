@@ -46,12 +46,26 @@
   #wiz img{display:block;width:min(92vw,68vh);height:auto;aspect-ratio:1/1;cursor:pointer}
   #wiz .wel{margin:0;font-size:clamp(14px,3.4vw,22px);color:var(--amber);text-align:center;line-height:1.5;text-shadow:3px 3px 0 #5a1f0c,0 0 12px rgba(255,155,47,.6);word-break:break-word}
   .wiz-hide{visibility:hidden}
+  .lang-pick{display:flex;align-items:center}.lang-lbl{position:absolute;left:-9999px}
+  .lang-pick select{font-family:'Press Start 2P',monospace;font-size:10px;padding:8px 6px;min-height:36px;background:#0f0b13;color:var(--amber);border:2px solid #3a2e44;cursor:pointer}
+  .best{grid-column:1/-1}
+  .best-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+  .bg-card{background:#0f0b13;border:3px solid #3a2e44;display:flex;flex-direction:column}
+  .bg-card a.cov{display:block;aspect-ratio:16/9;overflow:hidden;border-bottom:3px solid #3a2e44}
+  .bg-card img{width:100%;height:100%;object-fit:cover;display:block}
+  .bg-card ul{list-style:none;margin:0;padding:12px 14px 14px;display:grid;gap:6px}
+  .bg-card li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #2a2132;padding-bottom:4px}
+  .bg-card li span{color:var(--muted)} .bg-card li b{color:#ffd75e;font-weight:400}
+  .bg-card li{font-size:20px;align-items:baseline} .bg-card li b{white-space:nowrap}
+  .bg-card li b.none{color:#6e5f7a}
+  .sr{position:absolute;left:-9999px}
   [hidden]{display:none !important}
 </style>
 </head>
 <body>
 <header><div class="in">
   <a class="logo" href="index.html">RUSSIANEGGPLANT</a>
+  <div id="lang-pick" class="lang-pick"></div>
   <a href="index.html#games">◀ BACK TO GAMES</a>
 </div></header>
 
@@ -74,6 +88,7 @@
       <label for="up-user">USERNAME</label><input id="up-user" maxlength="12" autocomplete="username" required>
       <p class="hint">3–12 letters, numbers, _ or -</p>
       <label for="up-email">EMAIL</label><input id="up-email" type="email" autocomplete="email" required>
+      <p class="hint">Feel free to use a throwaway email.</p>
       <label for="up-pass">PASSWORD</label><input id="up-pass" type="password" autocomplete="new-password" minlength="8" required>
       <p class="hint">At least 8 characters</p>
       <button type="submit">CREATE ACCOUNT</button>
@@ -106,6 +121,10 @@
       <button type="submit">SAVE</button>
       <p class="msg" id="m-re" aria-live="polite"></p>
     </form>
+    <section class="box best" aria-labelledby="best-h">
+      <h2 class="pix" id="best-h">MY BEST SCORES</h2>
+      <div class="best-grid" id="best-grid"></div>
+    </section>
   </div>
 
   <!-- new password after reset email -->
@@ -123,6 +142,7 @@
   <button type="button" id="wiz-go" class="wiz-hide">CONTINUE</button>
 </div>
 
+<script src="js/i18n.js"></script>
 <script src="js/scores.js"></script>
 <script>
 (function () {
@@ -130,7 +150,8 @@
   var C = null, me = null, recovering = false;
   var views = ['v-out', 'v-pick', 'v-in', 'v-reset'];
   function show(v) { $('loading').hidden = true; views.forEach(function (x) { $(x).hidden = x !== v; }); }
-  function say(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  var T = function (s, v) { return window.MEi18n ? MEi18n.t(s, v) : s; };
+  function say(id, text, ok) { var m = $(id); m.textContent = T(text); m.className = 'msg ' + (ok ? 'ok' : 'err'); }
   function busy(form, on) { form.querySelectorAll('button').forEach(function (b) { b.disabled = on; }); }
   function checkName(n) {
     if (!/^[A-Za-z0-9_-]{3,12}$/.test(n)) return 'Use 3–12 letters, numbers, _ or -.';
@@ -175,6 +196,32 @@
     });
   }
 
+  var GAMES = [
+    ['tiny-dungeon-dash', 'Tiny Dungeon Dash', [['deepest-floor', 'Deepest Floor'], ['endless-climb', 'Endless Climb']]],
+    ['lantern-climb', 'Lantern Climb', [['furthest-climb', 'Furthest Climb'], ['total-embers', 'Total Embers']]],
+    ['stack-slayer', 'Stack Slayer', [['deepest-floor', 'Deepest Floor'], ['endless-score', 'Endless Score']]]
+  ];
+  function esc(x) { return String(x).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function drawBest(best) {
+    $('best-grid').innerHTML = GAMES.map(function (g) {
+      return '<article class="bg-card"><a class="cov" href="games/' + g[0] + '/"><img src="images/' + g[0] + '.png" alt="' + esc(g[1]) + '"></a><ul>' +
+        g[2].map(function (c) {
+          var v = best[g[0] + '|' + c[0]];
+          return '<li><span>' + esc(T(c[1])) + '</span>' + (v != null ? '<b>' + Number(v).toLocaleString() + '</b>' : '<b class="none" title="' + esc(T('No score yet')) + '"><span aria-hidden="true">—</span><span class="sr">' + esc(T('No score yet')) + '</span></b>') + '</li>';
+        }).join('') + '</ul></article>';
+    }).join('');
+  }
+  var lastBest = {};
+  function loadBest(id) {
+    drawBest(lastBest);
+    C.from('scores').select('game,category,score').eq('user_id', id).then(function (r) {
+      var best = {};
+      (r.data || []).forEach(function (x) { var k = x.game + '|' + x.category; if (best[k] == null || x.score > best[k]) best[k] = x.score; });
+      lastBest = best; drawBest(best);
+    });
+  }
+  document.addEventListener('me-lang', function () { if (me) drawBest(lastBest); });
+
   function render() {
     if (recovering) { show('v-reset'); return; }
     MEScores.player().then(function (pl) {
@@ -187,6 +234,7 @@
         });
       }
       me = pl;
+      loadBest(pl.id);
       $('who').textContent = '★ ' + pl.username;
       $('email').textContent = pl.email || '';
       show('v-in');
@@ -243,7 +291,7 @@
     C.from('profiles').update({ username: name }).eq('id', me.id).then(function (r) {
       busy(f, false);
       if (r.error) return say('m-re', nice(r.error), false);
-      say('m-re', 'Saved! You are now ' + name + '.', true); $('re-user').value = ''; render();
+      say('m-re', T('Saved! You are now {name}.', { name: name }), true); $('re-user').value = ''; render();
     });
   };
 
@@ -264,7 +312,7 @@
     C = c;
     C.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { recovering = true; show('v-reset'); } });
     render();
-  }).catch(function () { $('loading').textContent = "Couldn't connect right now. Try again in a bit."; });
+  }).catch(function () { $('loading').textContent = T("Couldn't connect right now. Try again in a bit."); });
 })();
 </script>
 </body>
