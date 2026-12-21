@@ -6,6 +6,7 @@
   var cfg = null, built = false, on = false, wrap, cab, bezel, glass, ctl, mq;
   var force = /[?&]arcade=1/.test(location.search);
 
+  var reg = {}, joyRef = null;
   function key(type, k, code) {
     try { window.dispatchEvent(new KeyboardEvent(type, { key: k, code: code, bubbles: true, cancelable: true })); } catch (e) {}
   }
@@ -42,6 +43,14 @@
     '.arc-joy{position:relative;width:132px;height:132px;border-radius:50%;touch-action:none;' +
       'background:radial-gradient(circle,#0b0710 0 24%,#1c1324 25% 60%,#2a1a3a 61% 100%);box-shadow:inset 0 0 0 4px #0b0710,inset 0 6px 12px rgba(0,0,0,.6),0 2px 0 #6d4890}' +
     '.arc-joy::before{content:"";position:absolute;left:50%;top:50%;width:18px;height:18px;margin:-9px;border-radius:50%;background:#0b0710}' +
+    'html.arcade-desk,html.arcade-desk body{background:radial-gradient(ellipse at 50% 20%,#2a1840 0,#120a1a 55%,#07040a 100%) !important}' +
+    'html.arcade-desk #arc-cab{inset:auto;border:6px solid #0b0710;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 0 0 3px #5b2f8a,0 30px 90px rgba(0,0,0,.85);' +
+      'background:linear-gradient(90deg,#24123a 0 18px,#5b2f8a 18px 24px,#1a0f26 24px calc(100% - 24px),#5b2f8a calc(100% - 24px) calc(100% - 18px),#24123a calc(100% - 18px))}' +
+    'html.arcade-desk #arc-mq{left:24px;right:24px;border-radius:12px 12px 0 0}' +
+    'html.arcade-desk #arc-ctl{bottom:auto;border:6px solid #0b0710;border-top:4px solid #0b0710;border-radius:0 0 26px 26px;justify-content:center;gap:70px;' +
+      'box-shadow:0 0 0 3px #5b2f8a,0 30px 60px rgba(0,0,0,.8),inset 0 3px 0 #6d48909c;padding:12px 30px}' +
+    'html.arcade-desk .arc-btn,html.arcade-desk .arc-joy{cursor:default}' +
+    'html.arcade-desk .arc-lbl{font-size:10px}' +
     '.arc-knob{position:absolute;left:50%;top:50%;width:60px;height:60px;margin:-30px;border-radius:50%;pointer-events:none;' +
       'background:radial-gradient(circle at 35% 30%,#ffffffc0 0 9%,#e8452c 32%,#7a1e14 100%);border:4px solid #0b0710;box-shadow:0 8px 0 rgba(0,0,0,.45)}';
 
@@ -62,17 +71,18 @@
     b.addEventListener('pointerdown', press);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { b.addEventListener(ev, release); });
     b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    [code].concat(arguments[5] || []).forEach(function (c) { (reg[c] = reg[c] || []).push(b); });
     col.appendChild(b);
     if (sub) col.appendChild(el('span', { class: 'arc-lbl' }, sub));
     return col;
   }
 
   /* 8-way joystick that holds the arrow keys */
-  function joystick() {
+  function joystick(lbl) {
     var col = el('div', { class: 'arc-col' });
     var base = el('div', { class: 'arc-joy', role: 'application', 'aria-label': 'Joystick' });
     var knob = el('div', { class: 'arc-knob' });
-    base.appendChild(knob); col.appendChild(base); col.appendChild(el('span', { class: 'arc-lbl' }, 'MOVE'));
+    base.appendChild(knob); col.appendChild(base); col.appendChild(el('span', { class: 'arc-lbl' }, lbl || 'MOVE'));
     var held = {}, id = null, R = 38;
     var map = { l: ['ArrowLeft', 'ArrowLeft'], r: ['ArrowRight', 'ArrowRight'], u: ['ArrowUp', 'ArrowUp'], d: ['ArrowDown', 'ArrowDown'] };
     function set(want) {
@@ -93,8 +103,25 @@
     base.addEventListener('pointerdown', function (e) { e.preventDefault(); id = e.pointerId; try { base.setPointerCapture(id); } catch (x) {} move(e); });
     base.addEventListener('pointermove', function (e) { if (e.pointerId === id) move(e); });
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (ev) { base.addEventListener(ev, function (e) { if (e.pointerId === id) end(); }); });
+    joyRef = { knob: knob, base: base };
     return col;
   }
+
+  /* desktop: light up the panel when real keys are pressed */
+  var dk = {};
+  var JOY = { ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r', ArrowUp: 'u', KeyW: 'u', ArrowDown: 'd', KeyS: 'd' };
+  function realKey(e, down) {
+    if (!e.isTrusted || !document.documentElement.classList.contains('arcade-desk')) return;
+    (reg[e.code] || []).forEach(function (b) { b.classList.toggle('on', down); });
+    if (joyRef && JOY[e.code]) {
+      dk[JOY[e.code]] = down;
+      var x = (dk.r ? 1 : 0) - (dk.l ? 1 : 0), y = (dk.d ? 1 : 0) - (dk.u ? 1 : 0);
+      joyRef.knob.style.transform = (x || y) ? 'translate(' + x * 30 + 'px,' + y * 30 + 'px)' : '';
+    }
+  }
+  window.addEventListener('keydown', function (e) { realKey(e, true); }, true);
+  window.addEventListener('keyup', function (e) { realKey(e, false); }, true);
+  window.addEventListener('blur', function () { dk = {}; if (joyRef) joyRef.knob.style.transform = ''; for (var c in reg) reg[c].forEach(function (b) { b.classList.remove('on'); }); });
 
   function build() {
     if (built) return; built = true;
@@ -109,27 +136,41 @@
     bezel = el('div', { id: 'arc-bezel', 'aria-hidden': 'true' });
     glass = el('div', { id: 'arc-glass', 'aria-hidden': 'true' });
     ctl = el('div', { id: 'arc-ctl' });
-    cfg.controls(ctl, { holdBtn: holdBtn, joystick: joystick, el: el });
+    cfg.controls(ctl, { holdBtn: holdBtn, joystick: joystick, el: el, desk: !mobileMode() });
     document.body.appendChild(cab); document.body.appendChild(bezel); document.body.appendChild(glass); document.body.appendChild(ctl);
   }
 
   var lastSig = '';
-  function layout() {
+  function mobileMode() {
     var coarse = force || (window.matchMedia && matchMedia('(pointer:coarse)').matches);
-    var want = coarse && innerHeight > innerWidth * 1.15;
+    return coarse && innerHeight > innerWidth * 1.15;
+  }
+  function deskMode() {
+    var coarse = window.matchMedia && matchMedia('(pointer:coarse)').matches;
+    return !force && !coarse && innerWidth >= 720 && innerHeight >= 520;
+  }
+  function layout() {
+    var mob = mobileMode(), desk = !mob && deskMode();
+    var want = mob || desk;
     if (want && !built) build();
+    if (built && want && ctl._desk !== desk) { ctl.innerHTML = ''; reg = {}; joyRef = null; cfg.controls(ctl, { holdBtn: holdBtn, joystick: joystick, el: el, desk: desk }); }
+    if (built) ctl._desk = desk;
     if (built) [cab, bezel, glass, ctl].forEach(function (n) { n.style.display = want ? '' : 'none'; });
     document.documentElement.classList.toggle('arcade', want);
+    document.documentElement.classList.toggle('arcade-desk', desk);
     if (!want) {
       if (on) { on = false; wrap.style.cssText = ''; lastSig = ''; window.dispatchEvent(new Event('resize')); }
       return;
     }
     on = true;
+    if (desk) { deskLayout(); return; }
+    cab.style.cssText = ''; ctl.style.cssText = '';
     var W = innerWidth, H = innerHeight, side = 22, B = 10;
     var MH = Math.round(Math.min(78, Math.max(56, H * 0.085)));
     var ctlH = cfg.ctlHeight || 200;
     var maxW = W - side * 2 - B * 2, maxH = H - MH - B * 2 - 22 - ctlH;
     var w = Math.floor(Math.min(maxW, maxH * cfg.aspect)), h = Math.floor(w / cfg.aspect);
+    if (cfg.base) { var dpr = window.devicePixelRatio || 1, kk = Math.floor(Math.min(w / cfg.base[0], h / cfg.base[1]) * dpr) / dpr; if (kk > 0) { w = Math.round(cfg.base[0] * kk); h = Math.round(cfg.base[1] * kk); } }
     var left = Math.round((W - w) / 2), top = MH + B + 12;
     mq.style.height = MH + 'px';
     mq.style.fontSize = Math.max(11, Math.min(20, Math.floor((W - 70) / (cfg.title.length + 2)))) + 'px';
@@ -138,6 +179,24 @@
     glass.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px';
     ctl.style.top = (top + h + B + 14) + 'px';
     var sig = w + 'x' + h;
+    if (sig !== lastSig) { lastSig = sig; window.dispatchEvent(new Event('resize')); }
+  }
+
+  function deskLayout() {
+    var W = innerWidth, H = innerHeight, B = 12, pad = 30, MH = 76, ctlH = cfg.deskCtlHeight || 150;
+    var maxW = W - 2 * (pad + B) - 40, maxH = H - MH - ctlH - 2 * B - 48;
+    var w = Math.floor(Math.min(maxW, maxH * cfg.aspect)), h = Math.floor(w / cfg.aspect);
+    if (cfg.base) { var dpr = window.devicePixelRatio || 1, kk = Math.floor(Math.min(w / cfg.base[0], h / cfg.base[1]) * dpr) / dpr; if (kk > 0) { w = Math.round(cfg.base[0] * kk); h = Math.round(cfg.base[1] * kk); } }
+    var cabW = w + 2 * (B + pad), cabL = Math.round((W - cabW) / 2), cabT = 6;
+    var left = cabL + pad + B, top = cabT + MH + B + 8, ctlT = top + h + B + 12;
+    cab.style.cssText = 'left:' + cabL + 'px;top:' + cabT + 'px;width:' + cabW + 'px;height:' + (ctlT - cabT) + 'px';
+    mq.style.height = MH + 'px';
+    mq.style.fontSize = Math.max(14, Math.min(30, Math.floor((cabW - 120) / (cfg.title.length + 2)))) + 'px';
+    wrap.style.cssText = 'position:fixed;inset:auto;left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px';
+    bezel.style.cssText = 'left:' + (left - B) + 'px;top:' + (top - B) + 'px;width:' + (w + B * 2) + 'px;height:' + (h + B * 2) + 'px';
+    glass.style.cssText = 'left:' + left + 'px;top:' + top + 'px;width:' + w + 'px;height:' + h + 'px';
+    ctl.style.cssText = 'left:' + (cabL - 14) + 'px;width:' + (cabW + 28) + 'px;top:' + ctlT + 'px;height:' + ctlH + 'px';
+    var sig = 'd' + w + 'x' + h;
     if (sig !== lastSig) { lastSig = sig; window.dispatchEvent(new Event('resize')); }
   }
 

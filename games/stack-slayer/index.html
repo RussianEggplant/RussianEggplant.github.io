@@ -1157,15 +1157,15 @@ renderMenu();loop();cgInit();
  css:'html.arcade #c{pointer-events:none}#arc-ctl{padding-left:14px;padding-right:14px}#arc-ctl .arc-row{gap:8px}#arc-ctl .arc-btn{width:56px;height:56px}#arc-ctl .arc-btn.big{width:72px;height:72px}#arc-ctl .arc-btn.sm{width:42px;height:42px}',
  controls:function(c,a){
   var L=a.el('div',{class:'arc-col'}),top=a.el('div',{class:'arc-row'}),bot=a.el('div',{class:'arc-row'});
-  top.appendChild(a.holdBtn('◀','arc-blue','ArrowLeft','ArrowLeft','LEFT'));
-  top.appendChild(a.holdBtn('▼','arc-blue','ArrowDown','ArrowDown','DOWN'));
-  top.appendChild(a.holdBtn('▶','arc-blue','ArrowRight','ArrowRight','RIGHT'));
-  bot.appendChild(a.holdBtn('H','sm arc-pur','c','KeyC','HOLD'));
-  bot.appendChild(a.holdBtn('II','sm arc-pur','p','KeyP','PAUSE'));
+  top.appendChild(a.holdBtn('◀','arc-blue','ArrowLeft','ArrowLeft',a.desk?'← / A':'LEFT',['KeyA']));
+  top.appendChild(a.holdBtn('▼','arc-blue','ArrowDown','ArrowDown',a.desk?'↓ / S':'DOWN',['KeyS']));
+  top.appendChild(a.holdBtn('▶','arc-blue','ArrowRight','ArrowRight',a.desk?'→ / D':'RIGHT',['KeyD']));
+  bot.appendChild(a.holdBtn('H','sm arc-pur','c','KeyC',a.desk?'HOLD · C':'HOLD',['ShiftLeft','ShiftRight']));
+  bot.appendChild(a.holdBtn('II','sm arc-pur','p','KeyP',a.desk?'PAUSE · P':'PAUSE',['Escape']));
   L.appendChild(top);L.appendChild(bot);c.appendChild(L);
   var R=a.el('div',{class:'arc-col'}),rr=a.el('div',{class:'arc-row'});
-  rr.appendChild(a.holdBtn('⟳','big arc-yel','ArrowUp','ArrowUp','ROTATE'));
-  rr.appendChild(a.holdBtn('⤓','big',' ','Space','DROP'));
+  rr.appendChild(a.holdBtn('⟳','big arc-yel','ArrowUp','ArrowUp',a.desk?'ROTATE · ↑ / X':'ROTATE',['KeyX','KeyW']));
+  rr.appendChild(a.holdBtn('⤓','big',' ','Space',a.desk?'DROP · SPACE':'DROP'));
   R.appendChild(rr);c.appendChild(R);}});</script>
 </body>
 </html>

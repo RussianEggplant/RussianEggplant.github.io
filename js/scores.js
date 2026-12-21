@@ -6,6 +6,23 @@
 
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  /* bad-word barrier (the database runs the same check, see the SQL) */
+  var BAD_PART = ['fuck','fuk','fck','shit','cunt','bitch','nigg','niga','fag','whore','slut','nazi','hitler','porn','penis','vagin',
+    'pussy','retard','kike','chink','twat','wank','asshole','jizz','dildo','pedo','molest','tranny','bastard','cock','dick'];
+  var BAD_WORD = ['ass','cum','tit','tits','sex','sexy','spic','hoe','boob','boobs','anal','kys','coon','dyke','homo','rape','rapist','nut','nuts','balls'];
+  var OK_PART = ['peacock','hancock','dickens','cockatoo','cockpit','dickson','shitake','scunthorpe'];
+  function norm(s) {
+    return String(s).toLowerCase().replace(/[0]/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a')
+      .replace(/[5$]/g, 's').replace(/7/g, 't').replace(/8/g, 'b');
+  }
+  function badName(n) {
+    var low = norm(n), flat = low.replace(/[^a-z]/g, ''), sq = flat.replace(/(.)\1+/g, '$1');
+    for (var i = 0; i < OK_PART.length; i++) { flat = flat.split(OK_PART[i]).join(''); sq = sq.split(OK_PART[i]).join(''); }
+    for (i = 0; i < BAD_PART.length; i++) if (flat.indexOf(BAD_PART[i]) >= 0 || sq.indexOf(BAD_PART[i]) >= 0) return true;
+    var toks = low.split(/[^a-z]+/).filter(Boolean).concat([flat, sq]);
+    for (i = 0; i < toks.length; i++) if (BAD_WORD.indexOf(toks[i]) >= 0 || BAD_WORD.indexOf(toks[i].replace(/(.)\1+/g, '$1')) >= 0) return true;
+    return false;
+  }
   function cleanName(n) { return String(n || '').replace(/[^A-Za-z0-9 _\-]/g, '').trim().slice(0, 12); }
 
   function top(game, category, n) {
@@ -15,7 +32,7 @@
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (rows) {
         var seen = {}, out = [];
-        rows.forEach(function (row) { var k = row.name.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(row); } });
+        rows.forEach(function (row) { var k = row.name.toLowerCase(); if (!seen[k] && !badName(row.name)) { seen[k] = 1; out.push(row); } });
         return out.slice(0, n || 10);
       });
   }
@@ -35,6 +52,7 @@
     timer = null;
     if (!watching) return;
     var name = cleanName(get(NAME_KEY));
+    if (name && badName(name)) name = '';
     var pending = false;
     Object.keys(watching.cats).forEach(function (cat) {
       var v = 0;
@@ -46,7 +64,8 @@
         submit(watching.game, cat, v, name).then(function () { set(sentKey, String(v)); }).catch(function () {});
       }
     });
-    if (pending && !get(SKIP_KEY)) showNameBox();
+    var skipped = false; try { skipped = !!sessionStorage.getItem(SKIP_KEY); } catch (e) {}
+    if (pending && !skipped) showNameBox();
   }
   function schedule() { if (timer) clearTimeout(timer); timer = setTimeout(check, 4000); }
 
@@ -55,23 +74,31 @@
     box = document.createElement('div');
     box.setAttribute('role', 'dialog');
     box.setAttribute('aria-label', 'High score name');
-    box.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99999;background:#140f19;border:3px solid #ffc145;' +
+    var arc = document.documentElement.classList.contains('arcade');
+    box.style.cssText = (arc ? 'position:fixed;left:50%;top:12px;transform:translateX(-50%);width:calc(100% - 40px);' : 'position:fixed;left:12px;bottom:12px;') +
+      'z-index:99999;touch-action:auto;-webkit-user-select:text;user-select:text;background:#140f19;border:3px solid #ffc145;' +
       'box-shadow:4px 4px 0 #5a1f0c;padding:12px;font:14px monospace;color:#fff3b0;max-width:300px';
     box.innerHTML = '<div style="margin-bottom:8px;color:#ffc145">NEW BEST! Enter a name for the online high scores:</div>' +
       '<label for="me-name" style="position:absolute;left:-9999px">Your name</label>' +
-      '<input id="me-name" maxlength="12" autocomplete="off" style="width:100%;box-sizing:border-box;padding:8px;background:#0f0b13;' +
+      '<input id="me-name" maxlength="12" autocomplete="off" autocapitalize="off" style="-webkit-user-select:text;user-select:text;touch-action:auto;font-size:16px !important;width:100%;box-sizing:border-box;padding:8px;background:#0f0b13;' +
       'color:#fff3b0;border:2px solid #3a2e44;font:inherit;margin-bottom:8px">' +
       '<div style="display:flex;gap:8px"><button type="button" id="me-save" style="flex:1;min-height:40px;background:#ffc145;border:0;' +
       'font:inherit;color:#120818;cursor:pointer">SAVE</button><button type="button" id="me-skip" style="min-height:40px;background:none;' +
       'border:2px solid #3a2e44;color:#e3c48a;font:inherit;cursor:pointer;padding:0 10px">NOT NOW</button></div>';
     document.body.appendChild(box);
     var input = box.querySelector('#me-name');
+    input.value = cleanName(get(NAME_KEY)) || '';
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { box.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     input.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') save(); });
     input.addEventListener('keyup', function (e) { e.stopPropagation(); });
     function close() { if (box) { box.remove(); box = null; } }
-    function save() { var n = cleanName(input.value); if (!n) { input.focus(); return; } set(NAME_KEY, n); close(); check(); }
+    function save() {
+      var n = cleanName(input.value); if (!n) { input.focus(); return; }
+      if (badName(n)) { box.querySelector('div').textContent = "That name isn't allowed. Try another one:"; input.value = ''; input.focus(); return; }
+      set(NAME_KEY, n); close(); check();
+    }
     box.querySelector('#me-save').onclick = save;
-    box.querySelector('#me-skip').onclick = function () { set(SKIP_KEY, '1'); close(); };
+    box.querySelector('#me-skip').onclick = function () { try { sessionStorage.setItem(SKIP_KEY, '1'); } catch (e) {} close(); };
   }
 
   function watch(game, cats) {
@@ -91,7 +118,22 @@
   /* ---------- website boards ---------- */
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
 
+  function nameField() {
+    var host = document.getElementById('hs-namebox');
+    if (!host) return;
+    host.innerHTML = '<label for="hs-name-in">YOUR HIGH SCORE NAME</label><input id="hs-name-in" maxlength="12" autocomplete="off">' +
+      '<button type="button" id="hs-name-save">SAVE</button><span id="hs-name-msg" aria-live="polite"></span>';
+    var inp = host.querySelector('input'), msg = host.querySelector('#hs-name-msg');
+    inp.value = cleanName(get(NAME_KEY)) || '';
+    host.querySelector('button').onclick = function () {
+      var n = cleanName(inp.value); if (!n) { inp.focus(); return; }
+      if (badName(n)) { msg.textContent = "That name isn't allowed. Try another one."; inp.value = ''; inp.focus(); return; }
+      set(NAME_KEY, n); inp.value = n; msg.textContent = 'SAVED! Your next new best will be posted as ' + n + '.';
+    };
+  }
+
   function boards() {
+    nameField();
     var els = document.querySelectorAll('.hs[data-game]');
     Array.prototype.forEach.call(els, function (el) {
       var game = el.getAttribute('data-game');
@@ -118,5 +160,5 @@
     });
   }
 
-  window.MEScores = { top: top, submit: submit, watch: watch, boards: boards };
+  window.MEScores = { top: top, submit: submit, watch: watch, boards: boards, badName: badName };
 })();
