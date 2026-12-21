@@ -459,6 +459,7 @@ const SPR={
  hero:['.....rr.....','....ssssr...','...ssssss...','...skkkks...','...ssssss...','....dssd....','..ybbbbbby..','.sybbyybbys.','.s.bbbbbb.s.','...dd..dd...','...ss..ss...','..sss..sss..'],
  wisp:['............','.....cc.....','....cccc....','...cwwwwc...','..cwkwwkwc..','..cwwwwwwc..','..cwwkkwwc..','...cwwwwc...','...ccccc....','....ccc.c...','.....c......','......c.....'],
  lich:['...y.yy.y...','...yyyyyy...','...ssssss...','...sgssgs...','...ssssss...','....skks....','..pppppppp..','.pppppppppp.','.pp.pppp.pp.','.s..pppp..s.','....pppp....','...pppppp...'],
+ willie:['.kkkk............kkkk..','kkkkkk..........kkkkkk.','kkkkkkkkkkkkkkkkkkkkkk.','.kkkkkkkkkkkkkkkkkkkk..','...kkkkkkkkkkkkkkkk....','...kkkkkkkkkkkkkkkk....','...kkffffkkkkffffkk....','...kffffffffffffffk....','...kffkffffffffkffk....','...kffkffffffffkffk....','...kffffffkkffffffk....','...kffffkkkkkkffffk....','....kkffffffffffkk.....','......kkkkkkkkkk.......','....kkkkkkkkkkkkkk.....','....kkkkkkkkkkkkkk.....','....kk.kkkkkkkk.kk.....','....kk.kkkkkkkk.kk.....','...kkk.kkkkkkkk.kkk....','......wwwwwwwwww.......','......wwkwwwwkwwkk.....','......wwwwwwwwww..k....','......wwww..wwww...k...','.......kk....kk....kk..','.......kk....kk.....kk.','....wwwwww..wwwwww....k','....wwwwww..wwwwww.....'],
  mage:['.....hh.....','....hhhh....','...hhyhhh...','..hhhhhhhh..','...ffffff...','...fkffkf...','...wwwwww...','.s.bbwwbb...','.sbbbbbbbb..','.s.bbbbbb...','.s.bbbbbb...','.s.bb..bb...'],
  rogue:['....hhhh....','...hhhhhh...','..hhddddhh..','..hdyddydh..','..hhddddhh..','...hhhhhh...','..bbblllbb..','.bbblllllbb.','s.bbllllbb.s','...bbbbbb...','...ll..ll...','..lll..lll..']
 };
@@ -529,6 +530,7 @@ const SKINS=[
  {id:'ninja',  name:'Ninja',          spr:'rogue',pal:{h:'#1a1420',d:'#000',y:'#ff5a5f',b:'#2a1d3a',l:'#7a1f2a',s:'#d8dde8'},ad:true,adCost:500},
  {id:'fire',   name:'Fire Mage',      spr:'mage', pal:{h:'#c0392b',y:'#ffd23d',f:'#f2c9a0',k:K,w:'#ff9a3d',b:'#8e1f24',s:'#3a2414'},cost:800},
  {id:'bone',   name:'Bone Knight',    spr:'skel', pal:{w:'#e9e4d8',k:'#7a1f2a'},cost:1000},
+ {id:'willie', name:'Steamboat Willie',spr:'willie',pal:{k:'#1b1b27',f:'#f5e6c7',w:'#f4f2e6'}},
  {id:'egg',    name:'Eggplant Knight',spr:'hero', pal:{r:'#5fd35a',s:'#7a3fbf',d:'#4a2370',k:K,b:'#5a2d82',y:'#5fd35a'},ach:'legend',legend:true}
 ];
 // Achievements: gold = bonus gold, reward = skin it unlocks, stat/goal = lifetime counter
@@ -755,8 +757,8 @@ $('settings').addEventListener('input',()=>{SET.das=+$('sDas').value;SET.arr=+$(
 $('bSet').onclick=()=>{show('settings');renderSet()};
 $('bSetBack').onclick=()=>{show('menu');renderMenu()};
 // Heroes (skins) screen
-function paint(cv,spr,pal){const g=cv.getContext('2d'),rows=SPR[spr],px=cv.width/12;g.clearRect(0,0,cv.width,cv.height);
-  for(let r=0;r<12;r++)for(let c=0;c<12;c++){const ch=rows[r][c];if(ch!=='.'){g.fillStyle=pal?pal[ch]:'rgba(58,36,20,.4)';g.fillRect(c*px,r*px,px,px)}}}
+function paint(cv,spr,pal){const g=cv.getContext('2d'),rows=SPR[spr],n=Math.max(12,rows.length,rows[0].length),px=cv.width/n,ox=(cv.width-rows[0].length*px)/2,oy=(cv.height-rows.length*px)/2;g.clearRect(0,0,cv.width,cv.height);
+  for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){const ch=rows[r][c];if(ch!=='.'){g.fillStyle=pal?pal[ch]:'rgba(58,36,20,.4)';g.fillRect(ox+c*px,oy+r*px,px+.3,px+.3)}}}
 function owned(s){return (!s.ach&&!s.cost&&!s.ad)||store.get('skins',[]).includes(s.id)||(s.ach&&store.get('ach',{})[s.ach])}
 function applySkin(){const s=SKINS.find(k=>k.id===store.get('skin','knight'))||SKINS[0];HERO.spr=s.spr;HERO.pal=s.pal}
 function renderHeroes(){const cur=store.get('skin','knight');$('heroGold').textContent=tr('{0} gold',store.get('gold',0));
@@ -877,10 +879,10 @@ function makeBG(){BG=document.createElement('canvas');BG.width=W;BG.height=720;c
     g.fillStyle=`rgb(${v+4},${v-4},${v+10})`;g.fillRect(x+2,y+2,36,16);g.fillStyle='rgba(255,255,255,.06)';g.fillRect(x+2,y+2,36,2)}
   const vg=g.createRadialGradient(340,360,140,340,360,560);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.7)');
   g.fillStyle=vg;g.fillRect(0,0,W,720)}
-function sprite(e,cx,cy,px){
+function sprite(e,cx,cy,px){{const r0=SPR[e.spr];px=px*12/Math.max(12,r0.length,r0[0].length)}   // bigger sprites scale to fit the same box
   const rows=SPR[e.spr],w=rows[0].length*px,h=rows.length*px,x0=cx-w/2+(Math.random()-.5)*e.jolt-(e.lunge||0)*28,y0=cy-h/2;
   for(let r=0;r<rows.length;r++)for(let c=0;c<rows[r].length;c++){const ch=rows[r][c];if(ch==='.')continue;
-    X.fillStyle=e.flash>.5?'#fff':e.pal[ch];X.fillRect(x0+c*px,y0+r*px,px,px)}
+    X.fillStyle=e.flash>.5?'#fff':e.pal[ch];X.fillRect(x0+c*px,y0+r*px,px+.4,px+.4)}
 }
 
 function draw(){
@@ -964,7 +966,7 @@ function draw(){
   // hero card
   const hy=ey+eh+18;
   win(PX,hy,PW,118);
-  X.fillStyle='#2a1d3a';X.fillRect(PX+14,hy+14,84,90);X.strokeStyle='#6b4423';X.lineWidth=3;X.strokeRect(PX+14,hy+14,84,90);
+  X.fillStyle='#6a5a8c';X.fillRect(PX+14,hy+14,84,90);X.strokeStyle='#6b4423';X.lineWidth=3;X.strokeRect(PX+14,hy+14,84,90);
   HERO.jolt=hurt*10;HERO.flash=hurt>.6?1:0;HERO.lunge=(HERO.lunge||0)*.85;sprite(HERO,PX+56,hy+59,6);
   text(tr('Hero'),PX+112,hy+34,22,'#3a2414');
   text(Math.round(S.goldShow??S.gold)+'g',PX+PW-14,hy+34,18,'#a8791c','right');
