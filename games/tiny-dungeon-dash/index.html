@@ -641,5 +641,7 @@ function loop(now){const dt=Math.min(.05,(now-last)/1000);last=now;tAll+=dt;
 requestAnimationFrame(loop);
 }
 </script>
+<script src="../../js/scores.js"></script>
+<script>MEScores.watch('tiny-dungeon-dash',{'deepest-floor':function(){return +localStorage.getItem('tdd_best')||0},'endless-climb':function(){return +localStorage.getItem('tdd_climb')||0}});</script>
 </body>
 </html>

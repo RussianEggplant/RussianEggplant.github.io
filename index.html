@@ -113,6 +113,16 @@
   .download p{margin:0; color:var(--muted)}
   .btn.big{font-size:14px; padding:20px 26px}
 
+  .hs{border-top:3px solid #3a2e44; padding-top:14px; margin-top:4px}
+  .hs h4{margin:0 0 10px; font-family:'Press Start 2P',monospace; font-size:10px; color:var(--amber)}
+  .hs-tabs{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px}
+  .hs-tabs button{font-family:'Press Start 2P',monospace; font-size:8px; padding:10px 8px; min-height:36px; background:transparent; color:var(--muted); border:2px solid #3a2e44; cursor:pointer}
+  .hs-tabs button[aria-selected="true"]{background:var(--amber); color:var(--ink); border-color:var(--amber)}
+  .hs-list{list-style:none; margin:0; padding:0; font-size:20px}
+  .hs-list li{display:flex; gap:10px; padding:3px 0; border-bottom:1px dashed #2a2132}
+  .hs-rank{width:26px; color:var(--orange)} .hs-name{flex:1; color:var(--cream); overflow:hidden; text-overflow:ellipsis; white-space:nowrap} .hs-score{color:var(--amber)}
+  .hs-list li:nth-child(1) .hs-rank{color:#ffd75e}
+  .hs-empty{color:var(--muted); font-size:18px; border:none !important}
   footer{padding:40px 0 60px; border-top:4px solid #3a2e44; margin-top:24px; text-align:center; color:var(--muted)}
   footer .pix{font-size:10px; line-height:2}
 
@@ -248,6 +258,7 @@
           <h3 class="pix">TINY DUNGEON DASH</h3>
           <p>Grab the key, beat the 10-second clock. Bosses, 30+ skins and an Endless Climb mode.</p>
           <a class="btn" href="games/tiny-dungeon-dash/">PLAY</a>
+          <div class="hs" data-game="tiny-dungeon-dash" data-cats="deepest-floor:Deepest Floor|endless-climb:Endless Climb"></div>
         </article>
 
         <article class="card">
@@ -256,6 +267,7 @@
           <h3 class="pix">LANTERN CLIMB</h3>
           <p>Carry your lantern up an endless tower while the darkness rises behind you.</p>
           <a class="btn" href="games/lantern-climb/">PLAY</a>
+          <div class="hs" data-game="lantern-climb" data-cats="furthest-climb:Furthest Climb|total-embers:Total Embers"></div>
         </article>
 
         <article class="card">
@@ -264,6 +276,7 @@
           <h3 class="pix">STACK SLAYER</h3>
           <p>Falling-block puzzles meet RPG fights. Every line you clear hits the monster. Climb floors, beat bosses, unlock heroes.</p>
           <a class="btn" href="games/stack-slayer/">PLAY</a>
+          <div class="hs" data-game="stack-slayer" data-cats="deepest-floor:Deepest Floor|endless-score:Endless Score"></div>
         </article>
 
       </div>
@@ -303,5 +316,7 @@
   </div>
 </footer>
 
+<script src="js/scores.js"></script>
+<script>MEScores.boards();</script>
 </body>
 </html>

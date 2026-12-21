@@ -1149,5 +1149,7 @@ addEventListener('keydown',e=>{if(!$('splash').hidden&&!$('splash').classList.co
 renderMenu();loop();cgInit();
 }
 </script>
+<script src="../../js/scores.js"></script>
+<script>MEScores.watch('stack-slayer',{'deepest-floor':function(){return +JSON.parse(localStorage.getItem('stackslayer_bestFloor')||'0')||0},'endless-score':function(){return +JSON.parse(localStorage.getItem('stackslayer_endlessBest')||'0')||0}});</script>
 </body>
 </html>
