@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Lantern Climb</title>
+<meta name="claude:search" content="Lantern Climb is an endless upward platformer browser game. You carry a shrinking lantern up a dark tower, jumping between crumbling, moving and ghost platforms while darkness rises below and collecting oil drops to keep your light alive. Pixel-style canvas game with keyboard and touch controls, like Doodle Jump or Icy Tower.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b0714;--ink:#f3e9d2;--gold:#ffc94a;--violet:#7b4dff;--panel:#1a1229}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(ellipse at 50% 30%,#22163a,var(--bg) 70%);color:var(--ink);font:16px/1.5 "Pixelify Sans",system-ui,sans-serif;overflow:hidden;display:flex;align-items:center;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#box{position:relative;height:min(100vh,177.8vw);aspect-ratio:9/16;background:#000;box-shadow:0 0 0 3px #2c1f45,0 0 60px #7b4dff40;overflow:hidden}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+.ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:#0b0714cc}
+.ov[hidden]{display:none}
+.ov h1{margin:0;font-size:clamp(34px,10cqw,52px);line-height:1.05;color:var(--gold);text-shadow:0 0 18px #ffc94a80,0 4px 0 #6b3b00}
+.ov h2{margin:0;font-size:34px;line-height:1.05;color:var(--gold)}
+.ov p{margin:0;max-width:30ch;font-size:16px;opacity:.9}
+#box{container-type:size}
+.big{min-height:48px;min-width:210px;padding:10px 22px;border:0;border-radius:6px;background:var(--gold);color:#2a1600;font-size:20px;font-weight:700;box-shadow:0 4px 0 #9a6400}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 #9a6400}
+.alt{min-height:44px;min-width:210px;padding:8px 18px;border:2px solid var(--violet);border-radius:6px;background:#1a1229;color:var(--ink);font-size:16px}
+.alt.on{background:var(--violet);color:#fff}
+.alt small{display:block;font-size:13px;opacity:.75}
+.keys{font-size:13px;opacity:.7}
+.score{font-size:56px;line-height:1;color:var(--ink)}
+#ad{background:#000e;z-index:5}
+#ad .bar{width:200px;height:8px;background:#333;border-radius:4px;overflow:hidden}
+#ad .bar i{display:block;height:100%;width:0;background:var(--gold)}
+#pad{position:absolute;left:0;right:0;bottom:0;display:none;justify-content:space-between;padding:14px;pointer-events:none}
+#pad div{display:flex;gap:12px}
+#pad button{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:2px solid #ffffff40;background:#ffffff14;color:#fff;font-size:24px}
+#pad button.j{width:80px;height:80px}
+@media (pointer:coarse){#pad.show{display:flex}}
+.ov{overflow-y:auto;justify-content:safe center;gap:10px}
+.emb{font-size:20px;color:#ff9a4a}
+.mis{list-style:none;margin:0;padding:0;width:min(100%,300px);display:grid;gap:6px;text-align:left;font-size:14px}
+.mis li{position:relative;display:flex;justify-content:space-between;gap:8px;padding:6px 10px;background:#1a1229;border-radius:4px;overflow:hidden}
+.mis li i{position:absolute;left:0;bottom:0;height:3px;background:var(--gold)}
+.mis li.ok{background:#4a3210}
+.mis b{color:#ff9a4a;flex:none}
+.shopL{width:min(100%,320px);display:grid;gap:8px;text-align:left}
+.shopL h3{margin:6px 0 0;font-size:18px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 10px;padding:8px 10px;background:#1a1229;border-radius:6px}
+.it span{font-size:13px;opacity:.75}
+.it i{font-style:normal;font-size:13px;color:var(--gold)}
+.it button{grid-column:2;grid-row:1/4;align-self:center;min-width:64px;min-height:44px;border:0;border-radius:6px;background:var(--gold);color:#2a1600;font-weight:700}
+.it button:disabled,.sk button:disabled{opacity:.4;cursor:default}
+.sk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.sk button{min-height:64px;padding:6px;border:2px solid #2c1f45;border-radius:6px;background:#1a1229;color:var(--ink);font-size:14px;display:grid;justify-items:center;gap:2px}
+.sk button.on{border-color:var(--gold)}
+.sk button span{width:18px;height:18px;border-radius:3px}
+.sk small{font-size:13px;opacity:.75}
+.sk button{overflow-wrap:anywhere}
+.sk button.rare{border-color:#4a8fd6}.sk button.r2{border-color:#c05cff}.sk button.r3{border-color:#ffc94a;box-shadow:0 0 12px #ffc94a66}
+.sk button.on{border-color:var(--gold);outline:2px solid var(--gold)}
+.sk em{font-style:normal;font-size:13px;color:#9fd0ff}.sk .r2 em{color:#d99bff}.sk .r3 em{color:var(--gold)}
+#shop,#achO{background:#0b0714fa;z-index:4}
+.ov>*{flex-shrink:0}
+#dbl,#bigl{display:none!important}
+.achL{list-style:none;margin:0;padding:0;width:min(100%,320px);display:grid;gap:6px;text-align:left}
+.achL li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:0 10px;padding:8px 10px;background:#1a1229;border-radius:6px;opacity:.55}
+.achL li.ok{opacity:1;background:#2c1f10}
+.achL li i{grid-row:1/4;font-style:normal;font-size:20px;color:var(--gold);align-self:center}
+.achL span{font-size:13px;opacity:.8}.achL em{font-style:normal;font-size:13px;color:#d99bff}
+#toast{position:absolute;left:50%;top:60px;transform:translate(-50%,-20px);z-index:8;padding:10px 16px;border-radius:8px;background:#2c1f10f0;border:2px solid var(--gold);color:var(--ink);font-size:15px;text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;max-width:90%}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#toast b{display:block;color:var(--gold);font-size:13px}
+#splash{background:#0b0714;z-index:6;transition:opacity .6s;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}
+.me{font-size:32px;line-height:1.2;color:#ffb347;text-shadow:0 2px 0 #8a4a00}
+.me small{display:block;font-size:14px;color:var(--ink);opacity:.7;text-shadow:none}
+#langS{font:inherit;font-size:16px;min-height:44px;padding:4px 10px;border-radius:6px;border:2px solid var(--violet);background:#1a1229;color:var(--ink)}
+.cred{font-size:13px;color:#ffb347;opacity:.85}
+#tb{position:absolute;top:6px;right:6px;display:flex;gap:6px;z-index:4}
+#tb button{width:44px;height:44px;border:2px solid #ffffff30;border-radius:6px;background:#0b0714b0;color:var(--ink);font-size:18px;font-weight:700}
+#tb button.off{opacity:.45;text-decoration:line-through}
+#box:not([data-st=play]) #pauseB{display:none}
+#crt{position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:repeating-linear-gradient(to bottom,#0000 0 2px,#0000004d 2px 3px),radial-gradient(ellipse at center,#0000 55%,#000000b0 100%);
+  box-shadow:inset 0 0 40px #000c;border-radius:14px;animation:flick 6s infinite}
+#crt::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to right,#ff00000d 0 1px,#00ff000d 1px 2px,#0000ff0d 2px 3px);mix-blend-mode:screen}
+@keyframes flick{0%,100%{opacity:1}48%{opacity:.94}50%{opacity:1}52%{opacity:.96}}
+#box.crt{border-radius:14px}
+#box.crt canvas{filter:saturate(1.15) contrast(1.08) brightness(1.06);border-radius:14px}
+#box:not(.crt) #crt{display:none}
+#wrap{display:flex;align-items:center;justify-content:center;gap:28px;height:100%}
+.side{display:none;flex-direction:column;gap:12px;width:240px}
+@media (min-width:900px) and (min-aspect-ratio:5/4){.side{display:flex}}
+.side h1{margin:0;font-size:40px;line-height:1.05;color:var(--gold);text-shadow:0 4px 0 #6b3b00}
+.side h3{margin:4px 0 0;font-size:16px;opacity:.8}
+.side p{margin:0;font-size:15px;opacity:.85}
+.k{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;align-items:center}
+kbd{font:inherit;padding:0 6px;border:1px solid #ffffff40;border-radius:4px;background:#ffffff10;justify-self:start}
+.stat{display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px;background:var(--panel);border-radius:6px;font-size:15px}
+.stat b{font-size:20px}
+.side .mis{width:100%}
+</style>
+<div id="wrap">
+<aside class="side">
+  <h1>Lantern Climb</h1>
+  <div class="cred">A Mango"Egg" Game</div>
+  <h3 data-i="controls"></h3>
+  <div class="k"><span><kbd>←</kbd> <kbd>→</kbd> <span data-i="or"></span> <kbd>A</kbd> <kbd>D</kbd></span><span data-i="move"></span><span><kbd>Space</kbd> <span data-i="or"></span> <kbd>W</kbd></span><span data-i="jump"></span><span><kbd>Esc</kbd> <span data-i="or"></span> <kbd>P</kbd></span><span data-i="pause"></span><span><kbd>M</kbd></span><span data-i="sound"></span><span><kbd>V</kbd></span><span data-i="crt"></span></div>
+  <h3 data-i="tips"></h3>
+  <p data-i="tipText"></p>
+</aside>
+<div id="box">
+  <canvas id="c" width="720" height="1280" aria-label="Lantern Climb game"></canvas>
+  <div id="crt"></div>
+  <div id="tb"><button id="pauseB" aria-label="Pause">II</button><button id="crtB" aria-label="CRT effect on or off" style="font-size:13px">CRT</button><button id="muteB" aria-label="Sound on or off">♪</button></div>
+
+  <div class="ov" id="splash" aria-label="A Mango&quot;Egg&quot; Game">
+    <div class="me">A Mango"Egg" Game<small data-i="presents"></small></div>
+  </div>
+
+  <div class="ov" id="title">
+    <h1>Lantern<br>Climb</h1>
+    <p data-i="tagline"></p>
+    <button class="big" id="play" data-i="play"></button>
+    <button class="alt" id="shopB" data-i="shop"></button>
+    <button class="alt" id="achB" data-i="ach"></button>
+    <button class="alt" id="bigl"><span data-i="bright"></span><small data-i="watchAd"></small></button>
+    <div class="emb" id="embT"></div>
+    <ul class="mis" id="misT"></ul>
+    <div class="keys" data-i="keysHint"></div>
+    <label class="keys"><span data-i="language"></span> <select id="langS"></select></label>
+    <div class="keys" id="bestT"></div>
+    <div class="cred">A Mango"Egg" Game</div>
+  </div>
+
+  <div class="ov" id="over" hidden>
+    <h2 id="why">The darkness got you</h2>
+    <div class="score" id="sc">0 m</div>
+    <div class="keys" id="bestO"></div>
+    <div class="emb" id="earn"></div>
+    <button class="alt" id="dbl"><span data-i="dbl"></span><small data-i="watchAd"></small></button>
+    <button class="alt" id="cont"><span data-i="cont"></span><small data-i="watchAd"></small></button>
+    <button class="big" id="again" data-i="again"></button>
+    <button class="alt" id="menu" data-i="menu"></button>
+    <ul class="mis" id="misO"></ul>
+    <div class="cred">A Mango"Egg" Game</div>
+  </div>
+
+  <div class="ov" id="shop" hidden>
+    <h2 data-i="shop"></h2>
+    <div class="emb" id="embS"></div>
+    <div class="shopL" id="shopL"></div>
+    <button class="big" id="shopX" data-i="back"></button>
+  </div>
+
+  <div class="ov" id="achO" hidden>
+    <h2 data-i="ach"></h2>
+    <div class="emb" id="achC"></div>
+    <ul class="achL" id="achList"></ul>
+    <button class="big" id="achX" data-i="back"></button>
+  </div>
+  <div id="toast"></div>
+  <div hidden>
+  </div>
+
+  <div class="ov" id="adno" hidden style="background:#0b0714e0;z-index:7;pointer-events:none"><p data-i="noAd"></p></div>
+
+  <div class="ov" id="ad" hidden>
+    <p data-i="adHere"></p>
+    <div class="bar"><i id="adbar"></i></div>
+    <div class="keys">Placeholder for your portal's rewarded ad</div>
+  </div>
+
+  <div id="pad"><div><button id="bl" aria-label="Move left">◀</button><button id="br" aria-label="Move right">▶</button></div><button class="j" id="bj" aria-label="Jump">▲</button></div>
+
+  <div class="ov" id="pause" hidden>
+    <h2 data-i="paused"></h2>
+    <button class="big" id="resB" data-i="resume"></button>
+    <button class="alt" id="quitB" data-i="quit"></button>
+    <div class="keys" data-i="resumeHint"></div>
+  </div>
+</div>
+<aside class="side">
+  <div class="stat"><span data-i="height"></span><b id="sH">0 m</b></div>
+  <div class="stat"><span data-i="zone"></span><b id="sZ">The Cellar</b></div>
+  <div class="stat"><span data-i="embRun"></span><b id="sE">0</b></div>
+  <div class="stat"><span data-i="best"></span><b id="sB">0 m</b></div>
+  <div class="stat"><span data-i="total"></span><b id="sT">0</b></div>
+  <h3 data-i="missions"></h3>
+  <ul class="mis" id="sM"></ul>
+</aside>
+</div>
+
+<script>
+const L10N={"en":{"controls":"Controls","tips":"Tips","tipText":"Oil drops keep your lantern burning. Ghost platforms only appear in your light. Brown platforms crumble fast.","or":"or","move":"Move","jump":"Jump","pause":"Pause","sound":"Sound","crt":"CRT effect","presents":"presents","tagline":"Climb the tower before the darkness swallows you. Grab oil to keep your lantern burning.","play":"Play","shop":"Shop","ach":"Achievements","bright":"Bright start","watchAd":"watch an ad","keysHint":"Arrows or A/D to move · Space, W or Up to jump","dbl":"Double embers","cont":"Continue","again":"Try again","menu":"Shop and missions","back":"Back","noAd":"No ad available right now. Try again in a bit.","adHere":"Ad plays here","paused":"Paused","resume":"Resume","quit":"Quit to menu","resumeHint":"Esc or P to resume","height":"Height","zone":"Zone","embRun":"Embers this run","best":"Best","total":"Total embers","missions":"Missions","cloaks":"Cloaks","language":"Language","done":"Done:","achUn":"Achievement unlocked","newCloak":"New cloak: {s}","dDark":"The darkness got you","dFell":"You fell into the dark","dOut":"Your lantern went out","dLeft":"You left the tower","newBest":"New best!","bestM":"Best: {n} m","earn":"+{a} embers ({f} found, {h} for height) · {t} total","doubled":"+{a} embers (doubled) · {t} total","brightReady":"Bright start ready","nextRun":"for your next run","embers":"{n} embers","max":"Max","wearing":"Wearing","wear":"Wear","locked":"Locked: {a}","ofUn":"{n} of {t} unlocked","unlocks":"Unlocks the {s} cloak ({r})","endless":"Endless Night {n}","rare":"Rare","epic":"Epic","legendary":"Legendary","t_flame":"Flame trail","t_drip":"Drip trail","t_bubble":"Bubble trail","t_star":"Star trail","t_rainbow":"Rainbow trail","up_lan":"Bigger lantern","upd_lan":"More light at the start","up_oil":"Rich oil","upd_oil":"Oil drops refill more light","up_burn":"Slow burn","upd_burn":"Your light fades slower","up_jump":"Double jump","upd_jump":"Jump again in mid-air","m_height":"Reach {n} m","m_oil":"Grab {n} oil in one run","m_emb":"Collect {n} embers in one run","m_ghost":"Land on {n} ghost platforms in one run","m_runs":"Play {n} runs","reach":"Reach {n} m","z0":"The Cellar","z1":"Old Library","z2":"Bell Hall","z3":"Clockworks","z4":"Frozen Spire","z5":"Starlit Crown","a_h10":"First steps","a_h100":"Out of the cellar","a_h200":"Bell ringer","a_h300":"Clockwork climber","a_h400":"Frostbite","a_h500":"Starlit","a_h600":"Into the Endless Night","a_oil15":"Oil baron","a_nooil":"Running on fumes","a_ghost50":"Ghost walker","a_emb1000":"Ember hoarder","a_runs50":"Never give up","a_maxed":"Fully upgraded","a_mango":"Ripe mango","a_all":"The Eggplant","ad_oil15":"Grab 15 oil in one run","ad_nooil":"Reach 60 m without grabbing any oil","ad_ghost50":"Land on 50 ghost platforms in total","ad_emb1000":"Earn 1,000 embers in total","ad_runs50":"Play 50 runs","ad_maxed":"Max out every upgrade","ad_mango":"Reach 350 m in one run","ad_all":"Unlock every other achievement"},"es":{"controls":"Controles","tips":"Consejos","tipText":"Las gotas de aceite mantienen tu farol encendido. Las plataformas fantasma solo aparecen con tu luz. Las plataformas marrones se desmoronan rápido.","or":"o","move":"Moverse","jump":"Saltar","pause":"Pausa","sound":"Sonido","crt":"Efecto CRT","presents":"presenta","tagline":"Sube la torre antes de que la oscuridad te trague. Recoge aceite para mantener tu farol encendido.","play":"Jugar","shop":"Tienda","ach":"Logros","bright":"Inicio brillante","watchAd":"ver un anuncio","keysHint":"Flechas o A/D para moverte · Espacio, W o Arriba para saltar","dbl":"Doblar brasas","cont":"Continuar","again":"Reintentar","menu":"Tienda y misiones","back":"Volver","noAd":"No hay anuncios ahora mismo. Inténtalo en un rato.","adHere":"Aquí se reproduce el anuncio","paused":"En pausa","resume":"Reanudar","quit":"Salir al menú","resumeHint":"Esc o P para reanudar","height":"Altura","zone":"Zona","embRun":"Brasas en esta partida","best":"Récord","total":"Brasas totales","missions":"Misiones","cloaks":"Capas","language":"Idioma","done":"Hecho:","achUn":"Logro desbloqueado","newCloak":"Nueva capa: {s}","dDark":"La oscuridad te atrapó","dFell":"Caíste en la oscuridad","dOut":"Tu farol se apagó","dLeft":"Saliste de la torre","newBest":"¡Nuevo récord!","bestM":"Récord: {n} m","earn":"+{a} brasas ({f} encontradas, {h} por altura) · {t} en total","doubled":"+{a} brasas (dobladas) · {t} en total","brightReady":"Inicio brillante listo","nextRun":"para tu próxima partida","embers":"{n} brasas","max":"Máx.","wearing":"Puesta","wear":"Poner","locked":"Bloqueada: {a}","ofUn":"{n} de {t} desbloqueados","unlocks":"Desbloquea la capa {s} ({r})","endless":"Noche Eterna {n}","rare":"Rara","epic":"Épica","legendary":"Legendaria","t_flame":"Estela de fuego","t_drip":"Estela de goteo","t_bubble":"Estela de burbujas","t_star":"Estela de estrellas","t_rainbow":"Estela arcoíris","up_lan":"Farol más grande","upd_lan":"Más luz al empezar","up_oil":"Aceite rico","upd_oil":"El aceite recarga más luz","up_burn":"Combustión lenta","upd_burn":"Tu luz se apaga más despacio","up_jump":"Doble salto","upd_jump":"Salta otra vez en el aire","m_height":"Llega a {n} m","m_oil":"Recoge {n} de aceite en una partida","m_emb":"Recoge {n} brasas en una partida","m_ghost":"Pisa {n} plataformas fantasma en una partida","m_runs":"Juega {n} partidas","reach":"Llega a {n} m","z0":"El Sótano","z1":"Vieja Biblioteca","z2":"Sala de Campanas","z3":"Engranajes","z4":"Aguja Helada","z5":"Corona Estelada","a_h10":"Primeros pasos","a_h100":"Fuera del sótano","a_h200":"Campanero","a_h300":"Escalador de engranajes","a_h400":"Congelado","a_h500":"Estelar","a_h600":"Hacia la Noche Eterna","a_oil15":"Barón del aceite","a_nooil":"Con lo justo","a_ghost50":"Caminante fantasma","a_emb1000":"Acaparador de brasas","a_runs50":"Nunca te rindas","a_maxed":"Al máximo","a_mango":"Mango maduro","a_all":"La Berenjena","ad_oil15":"Recoge 15 de aceite en una partida","ad_nooil":"Llega a 60 m sin recoger aceite","ad_ghost50":"Pisa 50 plataformas fantasma en total","ad_emb1000":"Gana 1.000 brasas en total","ad_runs50":"Juega 50 partidas","ad_maxed":"Mejora todo al máximo","ad_mango":"Llega a 350 m en una partida","ad_all":"Desbloquea todos los demás logros"},"pt":{"controls":"Controles","tips":"Dicas","tipText":"Gotas de óleo mantêm sua lanterna acesa. Plataformas fantasmas só aparecem na sua luz. Plataformas marrons desmoronam rápido.","or":"ou","move":"Mover","jump":"Pular","pause":"Pausar","sound":"Som","crt":"Efeito CRT","presents":"apresenta","tagline":"Suba a torre antes que a escuridão te engula. Pegue óleo para manter sua lanterna acesa.","play":"Jogar","shop":"Loja","ach":"Conquistas","bright":"Início brilhante","watchAd":"assista a um anúncio","keysHint":"Setas ou A/D para mover · Espaço, W ou Cima para pular","dbl":"Dobrar brasas","cont":"Continuar","again":"Tentar de novo","menu":"Loja e missões","back":"Voltar","noAd":"Nenhum anúncio disponível agora. Tente daqui a pouco.","adHere":"O anúncio passa aqui","paused":"Pausado","resume":"Continuar","quit":"Sair para o menu","resumeHint":"Esc ou P para continuar","height":"Altura","zone":"Zona","embRun":"Brasas nesta partida","best":"Recorde","total":"Total de brasas","missions":"Missões","cloaks":"Capas","language":"Idioma","done":"Feito:","achUn":"Conquista desbloqueada","newCloak":"Nova capa: {s}","dDark":"A escuridão te pegou","dFell":"Você caiu na escuridão","dOut":"Sua lanterna apagou","dLeft":"Você saiu da torre","newBest":"Novo recorde!","bestM":"Recorde: {n} m","earn":"+{a} brasas ({f} achadas, {h} pela altura) · {t} no total","doubled":"+{a} brasas (dobradas) · {t} no total","brightReady":"Início brilhante pronto","nextRun":"para a próxima partida","embers":"{n} brasas","max":"Máx.","wearing":"Usando","wear":"Usar","locked":"Bloqueada: {a}","ofUn":"{n} de {t} desbloqueadas","unlocks":"Desbloqueia a capa {s} ({r})","endless":"Noite Sem Fim {n}","rare":"Rara","epic":"Épica","legendary":"Lendária","t_flame":"Rastro de fogo","t_drip":"Rastro de gotas","t_bubble":"Rastro de bolhas","t_star":"Rastro de estrelas","t_rainbow":"Rastro arco-íris","up_lan":"Lanterna maior","upd_lan":"Mais luz no começo","up_oil":"Óleo rico","upd_oil":"O óleo recarrega mais luz","up_burn":"Queima lenta","upd_burn":"Sua luz apaga mais devagar","up_jump":"Pulo duplo","upd_jump":"Pule de novo no ar","m_height":"Chegue a {n} m","m_oil":"Pegue {n} óleos em uma partida","m_emb":"Colete {n} brasas em uma partida","m_ghost":"Pise em {n} plataformas fantasmas em uma partida","m_runs":"Jogue {n} partidas","reach":"Chegue a {n} m","z0":"O Porão","z1":"Biblioteca Antiga","z2":"Salão dos Sinos","z3":"Engrenagens","z4":"Torre Gelada","z5":"Coroa Estrelada","a_h10":"Primeiros passos","a_h100":"Fora do porão","a_h200":"Sineiro","a_h300":"Escalador das engrenagens","a_h400":"Congelado","a_h500":"Estrelado","a_h600":"Rumo à Noite Sem Fim","a_oil15":"Barão do óleo","a_nooil":"No vapor","a_ghost50":"Andarilho fantasma","a_emb1000":"Colecionador de brasas","a_runs50":"Nunca desista","a_maxed":"Tudo no máximo","a_mango":"Manga madura","a_all":"A Berinjela","ad_oil15":"Pegue 15 óleos em uma partida","ad_nooil":"Chegue a 60 m sem pegar óleo","ad_ghost50":"Pise em 50 plataformas fantasmas no total","ad_emb1000":"Ganhe 1.000 brasas no total","ad_runs50":"Jogue 50 partidas","ad_maxed":"Maximize todas as melhorias","ad_mango":"Chegue a 350 m em uma partida","ad_all":"Desbloqueie todas as outras conquistas"},"fr":{"controls":"Commandes","tips":"Astuces","tipText":"Les gouttes d’huile gardent ta lanterne allumée. Les plateformes fantômes n’apparaissent que dans ta lumière. Les plateformes brunes s’effondrent vite.","or":"ou","move":"Bouger","jump":"Sauter","pause":"Pause","sound":"Son","crt":"Effet CRT","presents":"présente","tagline":"Grimpe la tour avant que les ténèbres ne t’engloutissent. Ramasse de l’huile pour garder ta lanterne allumée.","play":"Jouer","shop":"Boutique","ach":"Succès","bright":"Départ lumineux","watchAd":"regarder une pub","keysHint":"Flèches ou A/D pour bouger · Espace, W ou Haut pour sauter","dbl":"Doubler les braises","cont":"Continuer","again":"Réessayer","menu":"Boutique et missions","back":"Retour","noAd":"Aucune pub disponible pour l’instant. Réessaie dans un moment.","adHere":"La pub s’affiche ici","paused":"En pause","resume":"Reprendre","quit":"Retour au menu","resumeHint":"Échap ou P pour reprendre","height":"Hauteur","zone":"Zone","embRun":"Braises cette partie","best":"Record","total":"Braises au total","missions":"Missions","cloaks":"Capes","language":"Langue","done":"Fait :","achUn":"Succès débloqué","newCloak":"Nouvelle cape : {s}","dDark":"Les ténèbres t’ont eu","dFell":"Tu es tombé dans le noir","dOut":"Ta lanterne s’est éteinte","dLeft":"Tu as quitté la tour","newBest":"Nouveau record !","bestM":"Record : {n} m","earn":"+{a} braises ({f} trouvées, {h} pour la hauteur) · {t} au total","doubled":"+{a} braises (doublées) · {t} au total","brightReady":"Départ lumineux prêt","nextRun":"pour ta prochaine partie","embers":"{n} braises","max":"Max","wearing":"Portée","wear":"Porter","locked":"Verrouillée : {a}","ofUn":"{n} sur {t} débloqués","unlocks":"Débloque la cape {s} ({r})","endless":"Nuit Sans Fin {n}","rare":"Rare","epic":"Épique","legendary":"Légendaire","t_flame":"Traînée de flammes","t_drip":"Traînée de gouttes","t_bubble":"Traînée de bulles","t_star":"Traînée d’étoiles","t_rainbow":"Traînée arc-en-ciel","up_lan":"Plus grande lanterne","upd_lan":"Plus de lumière au départ","up_oil":"Huile riche","upd_oil":"L’huile recharge plus de lumière","up_burn":"Combustion lente","upd_burn":"Ta lumière faiblit moins vite","up_jump":"Double saut","upd_jump":"Saute encore en l’air","m_height":"Atteins {n} m","m_oil":"Ramasse {n} huiles en une partie","m_emb":"Ramasse {n} braises en une partie","m_ghost":"Atterris sur {n} plateformes fantômes en une partie","m_runs":"Joue {n} parties","reach":"Atteins {n} m","z0":"La Cave","z1":"Vieille Bibliothèque","z2":"Salle des Cloches","z3":"Rouages","z4":"Flèche Gelée","z5":"Couronne Étoilée","a_h10":"Premiers pas","a_h100":"Sorti de la cave","a_h200":"Sonneur de cloches","a_h300":"Grimpeur des rouages","a_h400":"Gelé","a_h500":"Étoilé","a_h600":"Vers la Nuit Sans Fin","a_oil15":"Baron de l’huile","a_nooil":"À bout de souffle","a_ghost50":"Marcheur fantôme","a_emb1000":"Amasseur de braises","a_runs50":"N’abandonne jamais","a_maxed":"Tout au max","a_mango":"Mangue mûre","a_all":"L’Aubergine","ad_oil15":"Ramasse 15 huiles en une partie","ad_nooil":"Atteins 60 m sans ramasser d’huile","ad_ghost50":"Atterris sur 50 plateformes fantômes au total","ad_emb1000":"Gagne 1 000 braises au total","ad_runs50":"Joue 50 parties","ad_maxed":"Améliore tout au maximum","ad_mango":"Atteins 350 m en une partie","ad_all":"Débloque tous les autres succès"},"de":{"controls":"Steuerung","tips":"Tipps","tipText":"Öltropfen halten deine Laterne am Brennen. Geisterplattformen erscheinen nur in deinem Licht. Braune Plattformen zerbröckeln schnell.","or":"oder","move":"Bewegen","jump":"Springen","pause":"Pause","sound":"Ton","crt":"CRT-Effekt","presents":"präsentiert","tagline":"Erklimme den Turm, bevor dich die Dunkelheit verschlingt. Sammle Öl, damit deine Laterne weiterbrennt.","play":"Spielen","shop":"Shop","ach":"Erfolge","bright":"Heller Start","watchAd":"Werbung ansehen","keysHint":"Pfeile oder A/D zum Bewegen · Leertaste, W oder Hoch zum Springen","dbl":"Glut verdoppeln","cont":"Weiterspielen","again":"Nochmal","menu":"Shop und Missionen","back":"Zurück","noAd":"Gerade keine Werbung verfügbar. Versuch es gleich nochmal.","adHere":"Hier läuft die Werbung","paused":"Pausiert","resume":"Weiter","quit":"Zum Menü","resumeHint":"Esc oder P zum Fortsetzen","height":"Höhe","zone":"Zone","embRun":"Glut in diesem Lauf","best":"Rekord","total":"Glut gesamt","missions":"Missionen","cloaks":"Umhänge","language":"Sprache","done":"Erledigt:","achUn":"Erfolg freigeschaltet","newCloak":"Neuer Umhang: {s}","dDark":"Die Dunkelheit hat dich erwischt","dFell":"Du bist ins Dunkel gefallen","dOut":"Deine Laterne ist erloschen","dLeft":"Du hast den Turm verlassen","newBest":"Neuer Rekord!","bestM":"Rekord: {n} m","earn":"+{a} Glut ({f} gefunden, {h} für Höhe) · {t} gesamt","doubled":"+{a} Glut (verdoppelt) · {t} gesamt","brightReady":"Heller Start bereit","nextRun":"für deinen nächsten Lauf","embers":"{n} Glut","max":"Max","wearing":"Getragen","wear":"Tragen","locked":"Gesperrt: {a}","ofUn":"{n} von {t} freigeschaltet","unlocks":"Schaltet den Umhang {s} frei ({r})","endless":"Endlose Nacht {n}","rare":"Selten","epic":"Episch","legendary":"Legendär","t_flame":"Flammenspur","t_drip":"Tropfenspur","t_bubble":"Blasenspur","t_star":"Sternenspur","t_rainbow":"Regenbogenspur","up_lan":"Größere Laterne","upd_lan":"Mehr Licht zu Beginn","up_oil":"Reiches Öl","upd_oil":"Öl füllt mehr Licht auf","up_burn":"Langsames Brennen","upd_burn":"Dein Licht schwindet langsamer","up_jump":"Doppelsprung","upd_jump":"Spring in der Luft nochmal","m_height":"Erreiche {n} m","m_oil":"Sammle {n} Öl in einem Lauf","m_emb":"Sammle {n} Glut in einem Lauf","m_ghost":"Lande auf {n} Geisterplattformen in einem Lauf","m_runs":"Spiele {n} Läufe","reach":"Erreiche {n} m","z0":"Der Keller","z1":"Alte Bibliothek","z2":"Glockenhalle","z3":"Uhrwerk","z4":"Eisspitze","z5":"Sternenkrone","a_h10":"Erste Schritte","a_h100":"Raus aus dem Keller","a_h200":"Glöckner","a_h300":"Uhrwerk-Kletterer","a_h400":"Frostbeule","a_h500":"Sternenhell","a_h600":"In die Endlose Nacht","a_oil15":"Ölbaron","a_nooil":"Auf Reserve","a_ghost50":"Geisterwanderer","a_emb1000":"Glutsammler","a_runs50":"Niemals aufgeben","a_maxed":"Voll aufgerüstet","a_mango":"Reife Mango","a_all":"Die Aubergine","ad_oil15":"Sammle 15 Öl in einem Lauf","ad_nooil":"Erreiche 60 m ohne Öl zu sammeln","ad_ghost50":"Lande insgesamt auf 50 Geisterplattformen","ad_emb1000":"Verdiene insgesamt 1.000 Glut","ad_runs50":"Spiele 50 Läufe","ad_maxed":"Maximiere alle Upgrades","ad_mango":"Erreiche 350 m in einem Lauf","ad_all":"Schalte alle anderen Erfolge frei"},"ru":{"controls":"Управление","tips":"Советы","tipText":"Капли масла поддерживают огонь фонаря. Призрачные платформы видны только в твоём свете. Коричневые платформы быстро рушатся.","or":"или","move":"Ходьба","jump":"Прыжок","pause":"Пауза","sound":"Звук","crt":"Эффект CRT","presents":"представляет","tagline":"Поднимайся по башне, пока тьма тебя не поглотила. Собирай масло, чтобы фонарь не погас.","play":"Играть","shop":"Магазин","ach":"Достижения","bright":"Яркий старт","watchAd":"смотреть рекламу","keysHint":"Стрелки или A/D — ходьба · Пробел, W или Вверх — прыжок","dbl":"Удвоить угольки","cont":"Продолжить","again":"Ещё раз","menu":"Магазин и задания","back":"Назад","noAd":"Сейчас нет рекламы. Попробуй чуть позже.","adHere":"Здесь будет реклама","paused":"Пауза","resume":"Продолжить","quit":"Выйти в меню","resumeHint":"Esc или P — продолжить","height":"Высота","zone":"Зона","embRun":"Угольки за забег","best":"Рекорд","total":"Всего угольков","missions":"Задания","cloaks":"Плащи","language":"Язык","done":"Готово:","achUn":"Достижение получено","newCloak":"Новый плащ: {s}","dDark":"Тьма настигла тебя","dFell":"Ты упал во тьму","dOut":"Твой фонарь погас","dLeft":"Ты покинул башню","newBest":"Новый рекорд!","bestM":"Рекорд: {n} m","earn":"+{a} угольков ({f} найдено, {h} за высоту) · всего {t}","doubled":"+{a} угольков (удвоено) · всего {t}","brightReady":"Яркий старт готов","nextRun":"на следующий забег","embers":"Угольков: {n}","max":"Макс.","wearing":"Надет","wear":"Надеть","locked":"Закрыт: {a}","ofUn":"Открыто {n} из {t}","unlocks":"Открывает плащ {s} ({r})","endless":"Бесконечная ночь {n}","rare":"Редкий","epic":"Эпический","legendary":"Легендарный","t_flame":"След пламени","t_drip":"След капель","t_bubble":"След пузырей","t_star":"Звёздный след","t_rainbow":"Радужный след","up_lan":"Большой фонарь","upd_lan":"Больше света на старте","up_oil":"Густое масло","upd_oil":"Масло даёт больше света","up_burn":"Медленное горение","upd_burn":"Свет гаснет медленнее","up_jump":"Двойной прыжок","upd_jump":"Прыгай ещё раз в воздухе","m_height":"Поднимись на {n} m","m_oil":"Собери масло {n} раз за забег","m_emb":"Собери {n} угольков за забег","m_ghost":"Приземлись на призрачные платформы {n} раз за забег","m_runs":"Сыграй забегов: {n}","reach":"Поднимись на {n} m","z0":"Подвал","z1":"Старая библиотека","z2":"Колокольный зал","z3":"Часовой механизм","z4":"Ледяной шпиль","z5":"Звёздная корона","a_h10":"Первые шаги","a_h100":"Прочь из подвала","a_h200":"Звонарь","a_h300":"Покоритель механизмов","a_h400":"Обморожение","a_h500":"Звёздный","a_h600":"В Бесконечную ночь","a_oil15":"Масляный барон","a_nooil":"На последнем издыхании","a_ghost50":"Призрачный ходок","a_emb1000":"Собиратель угольков","a_runs50":"Не сдавайся","a_maxed":"Всё на максимум","a_mango":"Спелый манго","a_all":"Баклажан","ad_oil15":"Собери масло 15 раз за забег","ad_nooil":"Поднимись на 60 m, не собрав масла","ad_ghost50":"Приземлись на призрачные платформы 50 раз всего","ad_emb1000":"Заработай всего 1000 угольков","ad_runs50":"Сыграй 50 забегов","ad_maxed":"Прокачай все улучшения до максимума","ad_mango":"Поднимись на 350 m за один забег","ad_all":"Получи все остальные достижения"}};
+Object.entries({en:'free',es:'gratis',pt:'grátis',fr:'gratuit',de:'gratis',ru:'бесплатно'}).forEach(([k,v])=>L10N[k].watchAd=v);
+const LANGS={en:'English',es:'Español',pt:'Português',fr:'Français',de:'Deutsch',ru:'Русский'};
+</script>
+<script>
+{
+/* ---------- Portal hooks: swap these stubs for your portal's SDK ----------
+   CrazyGames: CrazyGames.SDK.ad.requestAd('rewarded',{adFinished:()=>done(true),adError:()=>done(false)})
+               CrazyGames.SDK.game.gameplayStart() / gameplayStop()
+   Poki:       PokiSDK.rewardedBreak().then(ok=>done(ok))
+               PokiSDK.gameplayStart() / gameplayStop()                        */
+/* CrazyGames SDK v3. If the SDK isn't there (local testing, preview), a fake 2-second ad runs instead. */
+const ADFREE=true;
+const CG=()=>window.CrazyGames&&window.CrazyGames.SDK;
+let sdkOK=false,playing=false;
+(async()=>{try{if(CG()){await CG().init();sdkOK=true;try{CG().game.loadingStop()}catch(e){}}}catch(e){sdkOK=false}})();
+const Portal={
+  start(){if(playing)return;playing=true;if(sdkOK)try{CG().game.gameplayStart()}catch(e){}},
+  stop(){if(!playing)return;playing=false;if(sdkOK)try{CG().game.gameplayStop()}catch(e){}},
+  rewarded(done){
+    if(ADFREE){done(true);return}
+    if(sdkOK){
+      let fin=false;const end=ok=>{if(fin)return;fin=true;try{ac&&ac.resume()}catch(e){}done(ok)};
+      try{CG().ad.requestAd('rewarded',{adStarted:()=>{try{ac&&ac.suspend()}catch(e){}},adFinished:()=>end(true),adError:()=>{end(false);const n=$('adno');n.hidden=false;setTimeout(()=>n.hidden=true,1800)}})}catch(e){end(false)}
+      return;
+    }
+    const ov=document.getElementById('ad'),bar=document.getElementById('adbar');
+    ov.hidden=false;let t=0;
+    const iv=setInterval(()=>{t+=50;bar.style.width=Math.min(100,t/20)+'%';if(t>=2000){clearInterval(iv);ov.hidden=true;bar.style.width='0';done(true)}},50);
+  }
+};
+
+const W=360,H=640,S=2;
+const cv=document.getElementById('c'),cx=cv.getContext('2d');
+cx.setTransform(S,0,0,S,0,0);cx.imageSmoothingEnabled=false;
+const fog=document.createElement('canvas');fog.width=W*S;fog.height=H*S;
+const fx=fog.getContext('2d');fx.setTransform(S,0,0,S,0,0);
+const $=id=>document.getElementById(id);
+
+/* ---------- save data, upgrades, cloaks, missions, zones ---------- */
+const DEF={ach:{},stats:{ghost:0,emb:0},crt:true,mute:false,best:0,embers:0,up:{lan:0,oil:0,burn:0,jump:0},skin:0,skins:[0],done:0,runs:0,mis:[]};
+let save=null;try{save=JSON.parse(localStorage.getItem('lc_save'))}catch(e){}
+save=Object.assign(JSON.parse(JSON.stringify(DEF)),save||{});save.up=Object.assign({},DEF.up,save.up);save.stats=Object.assign({},DEF.stats,save.stats);
+try{save.best=Math.max(save.best,+localStorage.getItem('lc_best')||0)}catch(e){}
+let best=save.best;
+const saveBest=()=>{save.best=best;try{localStorage.setItem('lc_save',JSON.stringify(save));localStorage.setItem('lc_best',best)}catch(e){}};
+
+const UP=[{k:'lan',n:'Bigger lantern',d:'More light at the start',max:5},{k:'oil',n:'Rich oil',d:'Oil drops refill more light',max:5},{k:'burn',n:'Slow burn',d:'Your light fades slower',max:5},{k:'jump',n:'Double jump',d:'Jump again in mid-air',max:1}];
+const COST=[40,90,160,260,400];
+const upCost=u=>u.k==='jump'?300:COST[save.up[u.k]];
+const SK=[{n:'Rose',c:'#d9485f',d:'#9e2e45',cost:0},{n:'Moss',c:'#5bbf6a',d:'#357a42',cost:150},{n:'Frost',c:'#6cc4f0',d:'#3a82ad',cost:250},{n:'Ember',c:'#f08a3c',d:'#a8521c',cost:400},{n:'Royal',c:'#8a5cf0',d:'#5532a8',cost:600},{n:'Gold',c:'#f2c94c',d:'#a88320',cost:1000},
+  // rare cloaks: only from achievements
+  {n:'Ghostlight',c:'#bfefff',d:'#7fc6e0',cost:Infinity,rare:1,alpha:0.8,trail:'#bfefff'},
+  {n:'Void',c:'#1a1028',d:'#7b4dff',cost:Infinity,rare:1,trail:'#7b4dff'},
+  {n:'RussianMango',c:'#ffb02e',d:'#e0701c',cost:Infinity,rare:2,leaf:'mango',trail:'#ffd866'},
+  {n:'RussianEggplant',c:'#6a2c91',d:'#43185f',cost:Infinity,rare:3,leaf:'egg',trail:'#c07bff'},
+  // trail cloaks (added after the rare ones so saved cloak numbers stay the same)
+  {n:'Flamewalker',c:'#c0392b',d:'#7a1f16',cost:1200,trail:'#ff8a2e',tt:'flame',tn:'Flame trail'},
+  {n:'Toxic',c:'#8fe04a',d:'#4f8a22',cost:1300,trail:'#8fe04a',tt:'drip',tn:'Drip trail'},
+  {n:'Bubblegum',c:'#ff8fc8',d:'#c2508e',cost:1500,trail:'#ffc2e2',tt:'bubble',tn:'Bubble trail'},
+  {n:'Midnight',c:'#22305e',d:'#121a38',cost:2000,trail:'#ffffff',tt:'star',tn:'Star trail'},
+  {n:'Prism',c:'#e8e8f0',d:'#9a9ab0',cost:2500,trail:'#fff',tt:'rainbow',tn:'Rainbow trail'}];
+function spawnTrail(k){
+  const x=P.x+P.w/2+(Math.random()*8-4),y=P.y+P.h-6,r=Math.random;
+  const q={x,y,vx:(r()*2-1)*20,vy:-60,l:0.45,c:k.trail};
+  if(k.tt==='flame'){q.c=['#ffd866','#ff8a2e','#ff4a2e'][Math.floor(r()*3)];q.vy=-90;q.g=-120;q.l=0.35;q.s=3+r()*2}
+  else if(k.tt==='drip'){q.vy=10;q.g=500;q.vx=0;q.l=0.6;q.s=2+r()*2}
+  else if(k.tt==='bubble'){q.c=r()<0.3?'#ffffff':k.trail;q.vy=-30;q.g=-40;q.l=0.8;q.s=3+r()*3;q.vx=(r()*2-1)*12}
+  else if(k.tt==='star'){q.c=r()<0.3?'#ffe08a':'#ffffff';q.vx=(r()*2-1)*10;q.vy=0;q.g=0;q.l=0.7;q.s=r()<0.2?3:2;q.y-=6+r()*10}
+  else if(k.tt==='rainbow'){q.c=`hsl(${(t*240)%360},90%,65%)`;q.vy=-10;q.g=0;q.vx=(r()*2-1)*8;q.l=0.55;q.s=3}
+  parts.push(q);
+}
+const RL=['','Rare','Epic','Legendary'];
+const ACH=[
+  {id:'h10',n:'First steps',d:'Reach 10 m',t:s=>s.h>=10},
+  {id:'h100',n:'Out of the cellar',d:'Reach 100 m',t:s=>s.h>=100},
+  {id:'h200',n:'Bell ringer',d:'Reach 200 m',t:s=>s.h>=200},
+  {id:'h300',n:'Clockwork climber',d:'Reach 300 m',t:s=>s.h>=300},
+  {id:'h400',n:'Frostbite',d:'Reach 400 m',t:s=>s.h>=400},
+  {id:'h500',n:'Starlit',d:'Reach 500 m',t:s=>s.h>=500},
+  {id:'h600',n:'Into the Endless Night',d:'Reach 600 m',t:s=>s.h>=600,sk:'Void'},
+  {id:'oil15',n:'Oil baron',d:'Grab 15 oil in one run',t:s=>s.oil>=15},
+  {id:'nooil',n:'Running on fumes',d:'Reach 60 m without grabbing any oil',t:s=>s.h>=60&&s.oil===0},
+  {id:'ghost50',n:'Ghost walker',d:'Land on 50 ghost platforms in total',t:()=>save.stats.ghost>=50,sk:'Ghostlight'},
+  {id:'emb1000',n:'Ember hoarder',d:'Earn 1,000 embers in total',t:()=>save.stats.emb>=1000},
+  {id:'runs50',n:'Never give up',d:'Play 50 runs',t:()=>save.runs>=50},
+  {id:'maxed',n:'Fully upgraded',d:'Max out every upgrade',t:()=>UP.every(u=>save.up[u.k]>=u.max)},
+  {id:'mango',n:'Ripe mango',d:'Reach 350 m in one run',t:s=>s.h>=350,sk:'RussianMango'},
+  {id:'all',n:'The Eggplant',d:'Unlock every other achievement',t:()=>ACH.every(a=>a.id==='all'||save.ach[a.id]),sk:'RussianEggplant'}];
+let toastQ=[],toastOn=false;
+function toast(a){toastQ.push(a);if(!toastOn)nextToast()}
+function nextToast(){const a=toastQ.shift(),el=document.getElementById('toast');if(!a){toastOn=false;return}toastOn=true;
+  el.innerHTML='<b>'+T('achUn')+'</b>'+a.n+(a.sk?'<br>'+T('newCloak',{s:a.sk}):'');el.classList.add('on');
+  setTimeout(()=>{el.classList.remove('on');setTimeout(nextToast,350)},2600)}
+function checkAch(s){let any=false;
+  for(const a of ACH){if(save.ach[a.id]||!a.t(s))continue;save.ach[a.id]=Date.now();any=true;
+    if(a.sk){const i=SK.findIndex(k=>k.n===a.sk);if(i>=0&&!save.skins.includes(i))save.skins.push(i)}
+    toast(a);try{beep(523,.12,'square',.04);setTimeout(()=>beep(784,.2,'square',.04),120)}catch(e){}}
+  if(any)saveBest();}
+
+/* ---------- languages ---------- */
+let LANG=save.lang||((navigator.language||'en').slice(0,2).toLowerCase());if(!L10N[LANG])LANG='en';
+function T(k,o){let s=(L10N[LANG]&&L10N[LANG][k])??L10N.en[k]??k;if(o)for(const x in o)s=s.split('{'+x+'}').join(o[x]);return s}
+UP.forEach(u=>Object.defineProperties(u,{n:{get:()=>T('up_'+u.k)},d:{get:()=>T('upd_'+u.k)}}));
+ACH.forEach(a=>Object.defineProperties(a,{n:{get:()=>T('a_'+a.id)},d:{get:()=>/^h\d/.test(a.id)?T('reach',{n:a.id.slice(1)}):T('ad_'+a.id)}}));
+SK.forEach(k=>{if(k.tt)Object.defineProperty(k,'tn',{get:()=>T('t_'+k.tt)})});
+[1,2,3].forEach(i=>Object.defineProperty(RL,i,{get:()=>T(['','rare','epic','legendary'][i])}));
+function applyLang(){
+  document.documentElement.lang=LANG;
+  document.querySelectorAll('[data-i]').forEach(e=>{e.textContent=T(e.dataset.i)});
+}
+const ZN=[['The Cellar','#241a36','#2a1f3f','#271c3b'],['Old Library','#2a1c1c','#33221f','#2e1f1c'],['Bell Hall','#1c2430','#222c3a','#1f2835'],['Clockworks','#26221a','#2e2a1f','#2a261c'],['Frozen Spire','#1a2a33','#20343e','#1d2f39'],['Starlit Crown','#1d1636','#251c44','#21183e']];
+const zoneName=z=>z<ZN.length?T('z'+z):T('endless',{n:z-ZN.length+1});
+const MT=[
+  {k:'height',f:n=>'Reach '+n+' m',b:[30,60,100,150,220,300]},
+  {k:'oil',f:n=>'Grab '+n+' oil in one run',b:[3,5,8,12,16,20]},
+  {k:'emb',f:n=>'Collect '+n+' embers in one run',b:[10,20,35,50,70,90]},
+  {k:'ghost',f:n=>'Land on '+n+' ghost platforms in one run',b:[2,4,7,10,14,18]},
+  {k:'runs',f:n=>'Play '+n+' runs',b:[3,5,8,10,12,15]}];
+MT.forEach(m=>{m.f=n=>T('m_'+m.k,{n})});
+function newMis(){const used=save.mis.map(m=>m.k),pool=MT.filter(m=>!used.includes(m.k)),m=pool[Math.floor(Math.random()*pool.length)],tier=Math.min(5,Math.floor(save.done/3));return{k:m.k,n:m.b[tier],p:0,s:save.runs,r:30+tier*25}}
+save.mis=save.mis.filter(m=>MT.some(x=>x.k===m.k));while(save.mis.length<3)save.mis.push(newMis());
+const misText=m=>MT.find(x=>x.k===m.k).f(m.n);
+const misLi=(m,ok)=>`<li class="${ok?'ok':''}"><span>${ok?T('done')+' ':''}${misText(m)}</span><b>+${m.r}</b>${ok?'':`<i style="width:${Math.min(100,m.p/m.n*100)}%"></i>`}</li>`;
+
+/* ---------- sound ---------- */
+let ac=null;
+const initAudio=()=>{if(ac)return;try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}};
+function beep(f,d,type,v,slide){if(!ac||save.mute)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f,n);if(slide)o.frequency.exponentialRampToValueAtTime(slide,n+d);g.gain.setValueAtTime(v||.04,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
+
+/* ---------- state ---------- */
+let st='title',bigLantern=false;
+let P,plats,oils,parts,cam,dark,light,maxLight,top,maxH,revived,t,started,lastPlat,why,embs,run,zone,banner,banked,lastEarn=0;
+const keys={l:0,r:0,j:0};let jp=false;
+let shake=0,ox=0,oy=0,danger=0,hb=0,achT=0;
+
+function reset(){
+  P={x:W/2-8,y:-22,w:16,h:22,vx:0,vy:0,on:null,coy:0,buf:0,face:1,anim:0,sq:0};danger=0;
+  plats=[{x:0,y:0,w:W,type:'f'}];oils=[];parts=[];embs=[];
+  run={oil:0,ghost:0,emb:0};zone=0;banner=0;banked=0;P.air=0;
+  top=0;lastPlat={x:W/2-40,w:80,type:'n'};
+  cam=-H*0.72;dark=140;maxLight=(bigLantern?150:110)+save.up.lan*12;light=maxLight;
+  maxH=0;revived=false;t=0;started=0;why='';
+  gen();
+}
+
+function gen(){
+  while(top>cam-H){
+    const h=-top/10,diff=Math.min(h/400,1);
+    top-=58+Math.min(h*0.15,32)+Math.random()*14;
+    const w=Math.max(44,88-h*0.12+Math.random()*18);
+    const pc=lastPlat.x+lastPlat.w/2;
+    let x=Math.max(0,Math.min(W-w,pc+(Math.random()*2-1)*140-w/2));
+    let type='n';const r=Math.random();
+    if(h>12&&r<0.12+0.2*diff)type='c';
+    else if(h>28&&r<0.26+0.22*diff)type='m';
+    else if(h>45&&r<0.38+0.22*diff&&lastPlat.type!=='g')type='g';
+    const p={x,y:top,w,type,crack:-1,vy:0,dx:0};
+    if(type==='m'){const amp=Math.min(30+Math.random()*50,(W-w)/2-4);p.amp=amp;p.bx=Math.max(amp,Math.min(W-w-amp,x));p.ph=Math.random()*6;p.sp=0.7+Math.random()*0.7*(1+diff)}
+    plats.push(p);lastPlat=p;
+    if(Math.random()<0.34-0.18*diff)oils.push({x:x+w/2,y:top-20,ph:Math.random()*6,p});
+    else if(Math.random()<0.55){const n=Math.random()<0.3?3:1;for(let i=0;i<n;i++)embs.push({x:x+w/2+(i-(n-1)/2)*14,y:top-16,ph:i,p})}
+  }
+}
+
+/* ---------- helpers ---------- */
+const lanternPos=()=>({x:P.x+P.w/2+P.face*10,y:P.y+8});
+function lit(p){const L=lanternPos();const nx=Math.max(p.x,Math.min(L.x,p.x+p.w));const ny=Math.max(p.y,Math.min(L.y,p.y+8));return Math.hypot(nx-L.x,ny-L.y)<light*0.85}
+const solid=p=>p.type!=='c'||p.crack!==-2?(p.type!=='g'||lit(p)):false;
+function burst(x,y,c,n){for(let i=0;i<n;i++)parts.push({x,y,vx:(Math.random()*2-1)*90,vy:-Math.random()*140,l:0.6+Math.random()*0.4,c})}
+
+/* ---------- update ---------- */
+function update(dt){
+  t+=dt;started+=dt;
+  // platforms
+  for(const p of plats){
+    if(p.type==='m'){const nx=p.bx+Math.sin(t*p.sp+p.ph)*p.amp;p.dx=nx-p.x;p.x=nx}
+    if(p.type==='c'&&p.crack>=0){p.crack-=dt;if(p.crack<0){p.crack=-2;shake=Math.max(shake,0.18);beep(110,.25,'sawtooth',.03,50);burst(p.x+p.w/2,p.y,'#8a6644',8)}}
+    if(p.crack===-2){p.vy+=900*dt;p.y+=p.vy*dt}
+  }
+  // player horizontal
+  const dir=keys.r-keys.l;if(dir)P.face=dir;
+  P.vx+=(dir*210-P.vx)*Math.min(1,dt*(P.on?14:8));
+  if(P.on&&P.on.type==='m')P.x+=P.on.dx;
+  P.x=Math.max(0,Math.min(W-P.w,P.x+P.vx*dt));
+  // jump
+  if(jp){P.buf=0.13;jp=false}
+  P.coy=P.on?0.1:P.coy-dt;P.buf-=dt;
+  if(P.on&&P.on.crack===-2)P.on=null;
+  if(P.buf>0&&P.coy>0){P.vy=-600;P.sq=-0.7;P.buf=0;P.coy=0;P.on=null;beep(520,.12,'square',.035,880)}
+  else if(P.buf>0&&!P.on&&save.up.jump&&!P.air){P.vy=-520;P.sq=-0.5;P.buf=0;P.air=1;burst(P.x+P.w/2,P.y+P.h,'#ffd866',6);beep(700,.12,'square',.03,1100)}
+  P.vy+=(keys.j||P.vy>0?1500:2600)*dt;P.vy=Math.min(P.vy,900);
+  const pb=P.y+P.h;P.y+=P.vy*dt;
+  const wasOn=P.on;P.on=null;
+  if(P.vy>=0)for(const p of plats){
+    if(p.crack===-2||!solid(p))continue;
+    if(P.x+P.w>p.x+2&&P.x<p.x+p.w-2&&pb<=p.y+2&&P.y+P.h>=p.y){
+      P.y=p.y-P.h;P.vy=0;P.on=p;
+      if(p!==wasOn){P.air=0;P.sq=0.8;if(p.type==='g')run.ghost++}
+      if(!wasOn&&p!==wasOn)burst(P.x+P.w/2,p.y,'#b9b0d0',3);
+      if(p.type==='c'&&p.crack===-1){p.crack=0.45;beep(180,.08,'triangle',.03)}
+      break;
+    }
+  }
+  P.anim+=Math.abs(P.vx)*dt;P.sq-=P.sq*Math.min(1,dt*12);
+  const skn=SK[save.skin];
+  if(skn&&skn.trail&&(Math.abs(P.vx)>40||!P.on)&&Math.random()<dt*(skn.tt?40:30))spawnTrail(skn);
+  achT=(achT||0)-dt;if(achT<=0){achT=0.5;checkAch({h:Math.floor(maxH),oil:run.oil})}
+  // oil
+  const L=lanternPos();
+  for(let i=oils.length-1;i>=0;i--){const o=oils[i];if(o.p.type==='m')o.x+=o.p.dx;
+    if(Math.hypot(o.x-(P.x+P.w/2),o.y-(P.y+P.h/2))<20){light=Math.min(maxLight,light+30+save.up.oil*6);run.oil++;oils.splice(i,1);burst(o.x,o.y,'#ffc94a',10);beep(660,.1,'sine',.06,1320)}}
+  for(let i=embs.length-1;i>=0;i--){const e=embs[i];if(e.p.type==='m')e.x+=e.p.dx;
+    if(Math.hypot(e.x-(P.x+P.w/2),e.y-(P.y+P.h/2))<16){run.emb++;embs.splice(i,1);burst(e.x,e.y,'#ff7a2e',4);beep(900+run.emb%5*80,.05,'sine',.04)}}
+  // height, camera, generation
+  const h=Math.max(0,-P.y/10);if(h>maxH)maxH=h;
+  const z=Math.floor(maxH/100);if(z>zone){zone=z;banner=2.5;beep(330,.4,'triangle',.05,660)}
+  banner-=dt;
+  const tgt=P.y-H*0.6;if(tgt<cam)cam+=(tgt-cam)*Math.min(1,dt*6);
+  gen();
+  plats=plats.filter(p=>p.y<cam+H+200);oils=oils.filter(o=>o.y<cam+H+100);embs=embs.filter(e=>e.y<cam+H+100);
+  // darkness & light
+  if(started>1.5)dark-=Math.min(18+maxH*0.12,95)*dt;
+  dark=Math.min(dark,cam+H+60);
+  light-=Math.min(4+maxH*0.015,9)*dt*(bigLantern?0.9:1)*(1-save.up.burn*0.07);
+  // particles
+  for(const q of parts){q.l-=dt;q.vy+=(q.g??400)*dt;q.x+=q.vx*dt;q.y+=q.vy*dt}
+  parts=parts.filter(q=>q.l>0);
+  // heartbeat when the darkness is close
+  danger=Math.max(0,Math.min(1,1-(dark-(P.y+P.h))/150));
+  if(danger>0){hb-=dt;if(hb<=0){hb=1-danger*0.6;beep(70,.12,'sine',.14,40);setTimeout(()=>beep(60,.1,'sine',.1,35),140)}}else hb=0;
+  // death
+  if(P.y+P.h*0.4>dark)die(T('dDark'));
+  else if(P.y>cam+H+30)die(T('dFell'));
+  else if(light<=16)die(T('dOut'));
+}
+
+function die(msg){
+  st='dead';why=msg;Portal.stop();shake=0.35;beep(220,.5,'sawtooth',.05,40);
+  const s=Math.floor(maxH);if(s>best)best=s;
+  // bank embers (only what's new since a continue) and check missions
+  const total=run.emb+Math.floor(maxH/10);lastEarn=total-banked;banked=total;save.embers+=lastEarn;
+  if(!run.counted){save.runs++;run.counted=1}
+  save.stats.emb+=lastEarn;save.stats.ghost+=run.ghost-(run.gb||0);run.gb=run.ghost;
+  const done=[];
+  save.mis=save.mis.map(m=>{
+    m.p=Math.max(m.p,m.k==='height'?s:m.k==='runs'?save.runs-m.s:run[m.k]);
+    if(m.p>=m.n){done.push(m);save.embers+=m.r;save.done++;return null}return m});
+  save.mis=save.mis.filter(Boolean);while(save.mis.length<3)save.mis.push(newMis());
+  checkAch({h:s,oil:run.oil});
+  saveBest();
+  if(bigLantern){bigLantern=false;$('bigl').classList.remove('on');$('bigl').innerHTML='<span data-i="bright"></span><small data-i="watchAd"></small>';applyLang()}
+  $('why').textContent=msg;$('sc').textContent=s+' m';
+  $('bestO').textContent=s>=best&&s>0?T('newBest'):T('bestM',{n:best});
+  $('earn').textContent=T('earn',{a:lastEarn,f:run.emb,h:Math.floor(maxH/10),t:save.embers});
+  $('dbl').hidden=lastEarn<1;
+  $('misO').innerHTML=done.map(m=>misLi(m,1)).join('')+save.mis.map(m=>misLi(m)).join('');
+  $('cont').hidden=revived;$('over').hidden=false;$('pad').classList.remove('show');
+}
+
+function revive(){
+  let pick=null;
+  for(const p of plats){if(p.type==='f'||p.crack===-2)continue;if(p.y<P.y+40&&p.y>cam+60&&(!pick||p.y>pick.y))pick=p}
+  if(!pick){pick={x:W/2-45,y:cam+H*0.6,w:90,type:'n',crack:-1,vy:0,dx:0};plats.push(pick)}
+  if(pick.type!=='m'){pick.type='n';pick.crack=-1}
+  P.x=pick.x+pick.w/2-P.w/2;P.y=pick.y-P.h;P.vx=P.vy=0;P.on=pick;
+  dark=pick.y+280;light=Math.max(light,maxLight*0.75);revived=true;
+  burst(P.x+8,P.y,'#ffc94a',16);
+  play();
+}
+
+/* ---------- drawing ---------- */
+function drawBg(){
+  const zc=ZN[Math.min(ZN.length-1,Math.max(0,Math.floor(-(cam+H/2)/1000)))];
+  cx.fillStyle=zc[1];cx.fillRect(0,0,W,H);
+  const off=cam*0.6,rh=24;
+  const r0=Math.floor(off/rh);
+  for(let r=r0;r<r0+H/rh+2;r++){
+    const y=r*rh-off;
+    cx.fillStyle=r%2?zc[2]:zc[3];cx.fillRect(0,y,W,rh);
+    cx.fillStyle='#180f27';cx.fillRect(0,y,W,2);
+    const sh=r%2?24:0;
+    for(let x=-sh;x<W;x+=48)cx.fillRect(x,y,2,rh);
+    if(((r*7919)%13)===0){const wx=((r*131)%(W-40))+10;cx.fillStyle='#0d0818';cx.fillRect(wx,y+4,14,rh*2-6);cx.fillStyle='#3a2c55';cx.fillRect(wx,y+2,14,3)}
+  }
+  // side pillars
+  cx.fillStyle='#1a1229';cx.fillRect(0,0,6,H);cx.fillRect(W-6,0,6,H);
+}
+
+function drawPlat(p){
+  const y=p.y-cam;if(y>H+20||y<-20)return;
+  let x=p.x;
+  if(p.type==='c'&&p.crack>=0)x+=Math.sin(t*80)*1.5;
+  if(p.type==='f'){cx.fillStyle='#3d3150';cx.fillRect(0,y,W,H);cx.fillStyle='#5a4b74';cx.fillRect(0,y,W,4);return}
+  if(p.type==='g'){
+    const on=lit(p);cx.globalAlpha=on?0.95:0.14;
+    cx.fillStyle='#7fd8ff';cx.fillRect(x,y,p.w,8);cx.fillStyle='#d8f6ff';cx.fillRect(x,y,p.w,2);
+    cx.fillStyle='#4aa9d6';for(let i=6;i<p.w-4;i+=12)cx.fillRect(x+i,y+8,4,3+Math.sin(t*3+i)*2);
+    cx.globalAlpha=1;return;
+  }
+  const c={n:['#6b6280','#9a90b5','#4a4260'],c:['#7a5a3c','#a7825a','#4e3826'],m:['#46707e','#8cc3cf','#2c4a55']}[p.type];
+  cx.fillStyle=c[2];cx.fillRect(x,y+3,p.w,8);
+  cx.fillStyle=c[0];cx.fillRect(x,y,p.w,8);
+  cx.fillStyle=c[1];cx.fillRect(x,y,p.w,2);
+  cx.fillStyle=c[2];
+  if(p.type==='n')for(let i=14;i<p.w-4;i+=20)cx.fillRect(x+i,y+2,2,6);
+  if(p.type==='c'){cx.fillRect(x+p.w*0.3,y+2,2,4);cx.fillRect(x+p.w*0.3+2,y+5,4,2);cx.fillRect(x+p.w*0.7,y+2,2,6)}
+  if(p.type==='m'){cx.fillStyle='#d6eef3';cx.fillRect(x+3,y+3,2,2);cx.fillRect(x+p.w-5,y+3,2,2)}
+}
+
+function drawOil(o){
+  const y=o.y-cam+Math.sin(t*3+o.ph)*3;if(y<-20||y>H+20)return;
+  cx.fillStyle='#ffb02e';cx.beginPath();cx.moveTo(o.x,y-8);cx.quadraticCurveTo(o.x+7,y+1,o.x,y+6);cx.quadraticCurveTo(o.x-7,y+1,o.x,y-8);cx.fill();
+  cx.fillStyle='#fff3c4';cx.fillRect(o.x-2,y-1,2,3);
+}
+
+function drawPlayer(){
+  const x=Math.round(P.x),y=Math.round(P.y-cam),f=P.face,sk=SK[save.skin]||SK[0];
+  const px=x+P.w/2,py=y+P.h;cx.save();if(sk.alpha)cx.globalAlpha=sk.alpha;cx.translate(px,py);cx.scale(1+P.sq*0.22,1-P.sq*0.22);cx.translate(-px,-py);
+  const step=P.on&&Math.abs(P.vx)>20?Math.floor(P.anim/8)%2:0;
+  // legs
+  cx.fillStyle='#2b1d3d';
+  if(!P.on){cx.fillRect(x+4,y+17,3,5);cx.fillRect(x+9,y+15,3,5)}
+  else{cx.fillRect(x+4,y+17+(step?-1:0),3,5);cx.fillRect(x+9,y+17+(step?0:-1),3,5)}
+  // cloak
+  cx.fillStyle=sk.c;cx.fillRect(x+2,y+7,12,11);
+  cx.fillStyle=sk.d;cx.fillRect(f>0?x+2:x+11,y+8,3,10);
+  // hood + face
+  cx.fillStyle=sk.c;cx.fillRect(x+3,y,10,8);
+  cx.fillStyle='#f2d3b1';cx.fillRect(f>0?x+7:x+4,y+3,5,4);
+  cx.fillStyle='#1a0f24';cx.fillRect(f>0?x+10:x+5,y+4,1,2);
+  if(sk.leaf==='egg'){cx.fillStyle='#4caf50';cx.fillRect(x+3,y,10,2);cx.fillRect(x+4,y+2,2,1);cx.fillRect(x+10,y+2,2,1);cx.fillStyle='#2e7d32';cx.fillRect(x+7,y-3,2,3)}
+  if(sk.leaf==='mango'){cx.fillStyle='#6b4423';cx.fillRect(x+7,y-2,1,2);cx.fillStyle='#4caf50';cx.fillRect(x+8,y-3,4,2);cx.fillRect(x+9,y-4,2,1);cx.fillStyle='#ff6b4a';cx.fillRect(f>0?x+8:x+5,y+6,2,1)}
+  // arm + lantern
+  const L=lanternPos(),lx=Math.round(L.x),ly=Math.round(L.y-cam);
+  cx.fillStyle=sk.d;cx.fillRect(f>0?x+12:x,y+9,4,3);
+  cx.fillStyle='#3a2a18';cx.fillRect(lx-3,ly-2,6,2);cx.fillRect(lx-3,ly+6,6,2);cx.fillRect(lx-1,ly-4,2,2);
+  cx.fillStyle='#ffd866';cx.fillRect(lx-2,ly,4,6);
+  cx.fillStyle='#fff7d6';cx.fillRect(lx-1,ly+2,2,3);
+  cx.restore();
+}
+
+function drawFog(){
+  const L=lanternPos(),lx=L.x,ly=L.y-cam;
+  const r=Math.max(0,light*(1+Math.sin(t*11)*0.02+Math.sin(t*23)*0.015));
+  fx.globalCompositeOperation='source-over';fx.clearRect(0,0,W,H);
+  fx.fillStyle='rgba(6,3,12,0.95)';fx.fillRect(0,0,W,H);
+  fx.globalCompositeOperation='destination-out';
+  const g=fx.createRadialGradient(lx,ly,r*0.15,lx,ly,r);
+  g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(0.6,'rgba(0,0,0,.85)');g.addColorStop(1,'rgba(0,0,0,0)');
+  fx.fillStyle=g;fx.beginPath();fx.arc(lx,ly,r,0,7);fx.fill();
+  // faint glimmer so oil drops hint from afar
+  for(const o of oils.concat(embs)){const oy=o.y-cam;if(oy<-20||oy>H+20)continue;const og=fx.createRadialGradient(o.x,oy,0,o.x,oy,16);og.addColorStop(0,'rgba(0,0,0,.7)');og.addColorStop(1,'rgba(0,0,0,0)');fx.fillStyle=og;fx.fillRect(o.x-16,oy-16,32,32)}
+  cx.setTransform(1,0,0,1,ox*S,oy*S);cx.drawImage(fog,0,0);cx.setTransform(S,0,0,S,ox*S,oy*S);
+  // warm tint
+  cx.globalCompositeOperation='lighter';
+  const w=cx.createRadialGradient(lx,ly,0,lx,ly,r*0.9);
+  w.addColorStop(0,'rgba(255,190,80,.22)');w.addColorStop(1,'rgba(255,190,80,0)');
+  cx.fillStyle=w;cx.fillRect(lx-r,ly-r,r*2,r*2);
+  cx.globalCompositeOperation='source-over';
+}
+
+function drawDark(){
+  const d=dark-cam;if(d>H+20)return;
+  cx.fillStyle='rgba(123,77,255,.35)';cx.beginPath();cx.moveTo(0,H);
+  for(let x=0;x<=W;x+=8)cx.lineTo(x,d-14+Math.sin(x*0.05+t*2)*8+Math.sin(x*0.13-t*3)*5);
+  cx.lineTo(W,H);cx.fill();
+  cx.fillStyle='#030107';cx.beginPath();cx.moveTo(0,H);
+  for(let x=0;x<=W;x+=8)cx.lineTo(x,d+Math.sin(x*0.05+t*2)*8+Math.sin(x*0.13-t*3)*5);
+  cx.lineTo(W,H);cx.fill();
+  // eyes in the dark
+  cx.fillStyle='#b69bff';
+  for(let i=0;i<3;i++){const ex=(i*137+50)%W,ey=d+30+i*22;if(ey<H&&Math.sin(t*0.9+i*2)>-0.7){cx.fillRect(ex,ey,3,2);cx.fillRect(ex+8,ey,3,2)}}
+}
+
+function drawHud(){
+  cx.fillStyle='#000a';cx.fillRect(10,10,150,30);
+  cx.fillStyle='#f3e9d2';cx.font='700 20px "Pixelify Sans",monospace';cx.textBaseline='middle';
+  cx.fillText(Math.floor(maxH)+' m',18,26);
+  // light meter
+  const f=Math.max(0,(light-16)/(maxLight-16));
+  cx.fillStyle='#000a';cx.fillRect(90,16,64,18);
+  const low=f<0.25;
+  cx.fillStyle=low&&Math.sin(t*14)>0?'#ff5a4a':'#ffc94a';cx.fillRect(93,19,58*f,12);
+  // embers this run
+  cx.fillStyle='#000a';cx.fillRect(10,44,90,22);
+  cx.fillStyle='#ff7a2e';cx.beginPath();cx.moveTo(22,48);cx.lineTo(27,55);cx.lineTo(22,62);cx.lineTo(17,55);cx.fill();
+  cx.fillStyle='#f3e9d2';cx.font='15px "Pixelify Sans",monospace';cx.fillText(run.emb,34,56);
+  // zone banner
+  if(banner>0){
+    cx.globalAlpha=Math.min(1,banner,2.5-banner+0.3);cx.textAlign='center';
+    cx.fillStyle='#000b';cx.fillRect(0,150,W,70);
+    cx.fillStyle='#ffc94a';cx.font='700 28px "Pixelify Sans",monospace';cx.fillText(zoneName(zone),W/2,180);
+    cx.fillStyle='#f3e9d2';cx.font='14px "Pixelify Sans",monospace';cx.fillText(zone*100+' m',W/2,205);
+    cx.textAlign='left';cx.globalAlpha=1;
+  }
+}
+
+function drawEmb(e){
+  const y=e.y-cam+Math.sin(t*4+e.ph)*2;if(y<-10||y>H+10)return;
+  cx.fillStyle='#ff7a2e';cx.beginPath();cx.moveTo(e.x,y-6);cx.lineTo(e.x+5,y);cx.lineTo(e.x,y+6);cx.lineTo(e.x-5,y);cx.fill();
+  cx.fillStyle='#ffe08a';cx.fillRect(e.x-1,y-2,2,4);
+}
+
+function drawBestLine(){
+  if(!best||st==='title')return;
+  const by=-best*10-cam;if(by<-10||by>H)return;
+  cx.fillStyle='#ffc94a';for(let x=0;x<W;x+=12)cx.fillRect(x,by,7,2);
+  cx.font='13px "Pixelify Sans",monospace';cx.fillText('Best '+best+' m',12,by-8);
+}
+
+function render(){
+  ox=shake>0?(Math.random()*2-1)*shake*14:0;oy=shake>0?(Math.random()*2-1)*shake*14:0;
+  cx.setTransform(S,0,0,S,ox*S,oy*S);
+  drawBg();
+  for(const p of plats)drawPlat(p);
+  for(const o of oils)drawOil(o);
+  for(const e of embs)drawEmb(e);
+  for(const q of parts){cx.globalAlpha=Math.max(0,q.l);cx.fillStyle=q.c;const qs=q.s||3;cx.fillRect(q.x-qs/2,q.y-cam-qs/2,qs,qs)}
+  cx.globalAlpha=1;
+  drawPlayer();
+  drawFog();
+  drawDark();
+  drawBestLine();
+  if(danger>0&&st==='play'){const g=cx.createLinearGradient(0,H,0,H*0.45);g.addColorStop(0,`rgba(200,30,60,${danger*0.45*(0.8+0.2*Math.sin(t*8))})`);g.addColorStop(1,'rgba(200,30,60,0)');cx.fillStyle=g;cx.fillRect(-20,-20,W+40,H+40)}
+  cx.setTransform(S,0,0,S,0,0);
+  if(st!=='title')drawHud();
+}
+
+/* ---------- loop ---------- */
+let last=performance.now();
+function loop(now){
+  const dt=Math.min(0.033,(now-last)/1000);last=now;
+  if(st==='play')update(dt);else t+=dt;
+  shake=Math.max(0,shake-dt);$('box').dataset.st=st;
+  render();requestAnimationFrame(loop);
+}
+
+/* ---------- flow ---------- */
+function play(){st='play';$('title').hidden=true;$('over').hidden=true;$('pad').classList.add('show');Portal.start();jp=false}
+function newRun(){initAudio();reset();play()}
+function showBest(){
+  $('bestT').textContent=best?T('bestM',{n:best}):'';
+  $('embT').textContent=T('embers',{n:save.embers});
+  $('misT').innerHTML=save.mis.map(m=>misLi(m)).join('');
+}
+function renderShop(){
+  $('embS').textContent=T('embers',{n:save.embers});
+  $('shopL').innerHTML=UP.map(u=>{const l=save.up[u.k],mx=l>=u.max,c=mx?0:upCost(u);
+    return `<div class="it"><b>${u.n}</b><span>${u.d}</span><i>${'■'.repeat(l)}${'□'.repeat(u.max-l)}</i><button data-u="${u.k}" ${mx||c>save.embers?'disabled':''}>${mx?T('max'):c}</button></div>`}).join('')
+   +'<h3>'+T('cloaks')+'</h3><div class="sk">'+SK.map((s,i)=>[s,i]).sort((a,b)=>(a[0].rare||0)-(b[0].rare||0)).map(([s,i])=>{const own=save.skins.includes(i);
+    const lockTxt=s.rare?T('locked',{a:ACH.find(a=>a.sk===s.n).n}):s.cost;
+    return `<button data-s="${i}" class="${save.skin===i?'on':''}${s.rare?' rare r'+s.rare:''}" ${!own&&s.cost>save.embers?'disabled':''}><span style="background:${s.c};border:2px solid ${s.d}"></span>${s.n}${s.rare?`<em>${RL[s.rare]}</em>`:s.tn?`<em>${s.tn}</em>`:''}<small>${save.skin===i?T('wearing'):own?T('wear'):lockTxt}</small></button>`}).join('')+'</div>';
+}
+$('shopL').onclick=e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.dataset.u){const u=UP.find(x=>x.k===b.dataset.u),c=upCost(u);if(save.embers<c)return;save.embers-=c;save.up[u.k]++;beep(660,.15,'square',.04,990)}
+  else{const i=+b.dataset.s;if(!save.skins.includes(i)){if(save.embers<SK[i].cost)return;save.embers-=SK[i].cost;save.skins.push(i);beep(660,.15,'square',.04,990)}save.skin=i}
+  checkAch({h:0,oil:-1});saveBest();renderShop();reset();
+};
+function renderAch(){
+  const n=ACH.filter(a=>save.ach[a.id]).length;
+  $('achC').textContent=T('ofUn',{n,t:ACH.length});
+  $('achList').innerHTML=ACH.map(a=>`<li class="${save.ach[a.id]?'ok':''}"><i>${save.ach[a.id]?'★':'☆'}</i><b>${a.n}</b><span>${a.d}</span>${a.sk?`<em>${T('unlocks',{s:a.sk,r:RL[SK.find(k=>k.n===a.sk).rare]})}</em>`:''}</li>`).join('');
+}
+$('achB').onclick=()=>{renderAch();$('achO').hidden=false};
+$('achX').onclick=()=>{$('achO').hidden=true};
+$('shopB').onclick=()=>{initAudio();renderShop();$('shop').hidden=false};
+$('shopX').onclick=()=>{$('shop').hidden=true;showBest()};
+$('menu').onclick=()=>{st='title';$('over').hidden=true;reset();showBest();$('title').hidden=false};
+$('dbl').onclick=()=>{Portal.rewarded(ok=>{if(ok){save.embers+=lastEarn;saveBest();$('dbl').hidden=true;$('earn').textContent=T('doubled',{a:lastEarn*2,t:save.embers})}})};
+
+const endSplash=()=>{$('splash').classList.add('out');setTimeout(()=>{$('splash').hidden=true},600)};
+$('splash').onclick=endSplash;setTimeout(endSplash,2400);
+$('play').onclick=newRun;
+$('again').onclick=newRun;
+$('bigl').onclick=()=>{if(bigLantern)return;initAudio();Portal.rewarded(ok=>{if(ok){bigLantern=true;$('bigl').classList.add('on');$('bigl').innerHTML='<span data-i="brightReady"></span><small data-i="nextRun"></small>';applyLang();reset()}})};
+$('cont').onclick=()=>{Portal.rewarded(ok=>{if(ok){$('over').hidden=true;revive()}})};
+
+const K={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'j',ArrowUp:'j',KeyW:'j'};
+addEventListener('keydown',e=>{
+  const k=K[e.code];
+  if(k){e.preventDefault();if(k==='j'&&!keys.j)jp=true;keys[k]=1}
+  if((e.code==='Enter'||e.code==='Space')&&st!=='play'&&!e.repeat&&$('ad').hidden&&$('shop').hidden&&$('splash').hidden&&$('achO').hidden){e.preventDefault();if(st==='title'||st==='dead')newRun()}
+});
+addEventListener('keyup',e=>{const k=K[e.code];if(k)keys[k]=0});
+addEventListener('blur',()=>{keys.l=keys.r=keys.j=0;pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
+
+/* ---------- pause, mute, side panels ---------- */
+function pause(){if(st!=='play')return;st='pause';Portal.stop();keys.l=keys.r=keys.j=0;$('pause').hidden=false;$('pad').classList.remove('show')}
+function resume(){if(st!=='pause')return;$('pause').hidden=true;st='play';Portal.start();$('pad').classList.add('show');last=performance.now()}
+function setMute(m){save.mute=m;saveBest();$('muteB').classList.toggle('off',m)}
+function setCrt(c){save.crt=c;saveBest();$('box').classList.toggle('crt',c);$('crtB').classList.toggle('off',!c)}
+$('crtB').onclick=()=>setCrt(!save.crt);
+$('pauseB').onclick=pause;$('resB').onclick=resume;
+$('muteB').onclick=()=>{initAudio();setMute(!save.mute)};
+$('quitB').onclick=()=>{$('pause').hidden=true;st='play';die(T('dLeft'));$('menu').onclick()};
+addEventListener('keydown',e=>{
+  if(e.code==='Escape'||e.code==='KeyP'){st==='play'?pause():resume()}
+  if(e.code==='KeyM'){initAudio();setMute(!save.mute)}
+  if(e.code==='KeyV')setCrt(!save.crt);
+});
+let lastMis='';
+setInterval(()=>{
+  $('sH').textContent=(st==='title'?0:Math.floor(maxH))+' m';
+  $('sZ').textContent=zoneName(st==='title'?0:zone);
+  $('sE').textContent=st==='title'?0:run.emb;
+  $('sB').textContent=best+' m';$('sT').textContent=save.embers;
+  const m=save.mis.map(x=>misLi(x)).join('');if(m!==lastMis){$('sM').innerHTML=m;lastMis=m}
+},250);
+const hold=(id,k)=>{const b=$(id);
+  b.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(k==='j')jp=true;keys[k]=1;b.setPointerCapture(e.pointerId)});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{keys[k]=0})};
+hold('bl','l');hold('br','r');hold('bj','j');
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+const start=d=>{if(d&&d.best>best){best=d.best;saveBest()}showBest();$('muteB').classList.toggle('off',save.mute);setCrt(save.crt);
+  const ls=$('langS');ls.innerHTML=Object.entries(LANGS).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');ls.value=LANG;
+  ls.onchange=()=>{LANG=ls.value;save.lang=LANG;saveBest();applyLang();showBest();lastMis=''};
+  applyLang();reset();requestAnimationFrame(loop)};
+window.claude?.hot?.snapshot(()=>({best}));
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
