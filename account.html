@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Account · RussianEggplant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#140f19;--amber:#ffc145;--orange:#f28c28;--cream:#fff3b0;--muted:#e3c48a;--ink:#120818;--red:#ff8f7f;--green:#7bd36a}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:var(--cream);font-family:'VT323',monospace;font-size:22px;line-height:1.35;
+    background-color:var(--bg);
+    background-image:radial-gradient(circle at 50% 0%,rgba(242,140,40,.18),rgba(0,0,0,0) 55%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='32' shape-rendering='crispEdges'%3E%3Crect width='64' height='32' fill='%230f0b13'/%3E%3Crect x='1' y='1' width='62' height='14' fill='%23221a29'/%3E%3Crect x='1' y='1' width='62' height='2' fill='%232c2335'/%3E%3Crect x='-31' y='17' width='62' height='14' fill='%231f1826'/%3E%3Crect x='33' y='17' width='62' height='14' fill='%231f1826'/%3E%3C/svg%3E")}
+  body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.25) 0 2px,rgba(0,0,0,0) 2px 4px)}
+  a{color:var(--amber)} a:hover{color:var(--cream)}
+  .pix{font-family:'Press Start 2P',monospace}
+  header{border-bottom:4px solid #3a2e44;background:rgba(15,11,19,.92)}
+  header .in{max-width:900px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+  header a{font-family:'Press Start 2P',monospace;font-size:11px;text-decoration:none;color:var(--muted);padding:10px 0}
+  header a.logo{color:var(--amber);font-size:13px}
+  main{max-width:900px;margin:0 auto;padding:48px 24px 80px}
+  h1{margin:0 0 10px;font-size:clamp(22px,4vw,34px);color:var(--amber);text-shadow:4px 4px 0 #5a1f0c,0 0 14px rgba(255,155,47,.7)}
+  .lead{margin:0 0 34px;color:var(--muted);max-width:620px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:28px}
+  .box{background:rgba(15,11,19,.9);border:4px solid #3a2e44;box-shadow:6px 6px 0 #0a070d;padding:24px}
+  .box h2{margin:0 0 18px;font-size:13px;color:var(--amber);line-height:1.5}
+  label{display:block;font-family:'Press Start 2P',monospace;font-size:9px;color:var(--muted);margin:0 0 6px}
+  input{width:100%;font:inherit;font-size:20px;padding:10px 12px;margin:0 0 16px;background:#0f0b13;color:var(--cream);border:3px solid #3a2e44}
+  input:focus{outline:none;border-color:var(--amber)}
+  .hint{margin:-10px 0 16px;font-size:17px;color:#a89a80}
+  button{font-family:'Press Start 2P',monospace;font-size:11px;padding:14px 16px;min-height:44px;border:0;cursor:pointer;background:var(--amber);color:var(--ink);box-shadow:4px 4px 0 #5a1f0c}
+  button:hover{background:var(--cream)}
+  button.ghost{background:transparent;color:var(--amber);box-shadow:inset 0 0 0 3px var(--amber)}
+  button:disabled{opacity:.6;cursor:wait}
+  .btn-a{display:inline-flex;align-items:center;font-family:'Press Start 2P',monospace;font-size:11px;padding:14px 16px;min-height:44px;background:var(--amber);color:var(--ink);box-shadow:4px 4px 0 #5a1f0c;text-decoration:none}
+  .btn-a:hover{background:var(--cream);color:var(--ink)}
+  .link{background:none;box-shadow:none;color:var(--amber);padding:10px 0;font-size:10px;text-decoration:underline}
+  .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+  .msg{min-height:1.4em;margin:14px 0 0;font-size:19px}
+  .msg.err{color:var(--red)} .msg.ok{color:var(--green)}
+  .me{font-size:clamp(18px,3.4vw,26px);color:#ffd75e;margin:0 0 6px;word-break:break-word}
+  #wiz{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:rgba(5,3,8,.97)}
+  #wiz img{display:block;width:min(92vw,68vh);height:auto;aspect-ratio:1/1;cursor:pointer}
+  #wiz .wel{margin:0;font-size:clamp(14px,3.4vw,22px);color:var(--amber);text-align:center;line-height:1.5;text-shadow:3px 3px 0 #5a1f0c,0 0 12px rgba(255,155,47,.6);word-break:break-word}
+  .wiz-hide{visibility:hidden}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <a class="logo" href="index.html">RUSSIANEGGPLANT</a>
+  <a href="index.html#games">◀ BACK TO GAMES</a>
+</div></header>
+
+<main>
+  <h1 class="pix">PLAYER ACCOUNT</h1>
+  <p class="lead">Claim a username so nobody else can post scores with it. Your scores get a ★ on the high score boards. You can still play without an account.</p>
+  <p class="msg" id="loading">Loading…</p>
+
+  <!-- signed out -->
+  <div class="grid" id="v-out" hidden>
+    <form class="box" id="f-in" novalidate>
+      <h2 class="pix">SIGN IN</h2>
+      <label for="in-email">EMAIL</label><input id="in-email" type="email" autocomplete="email" required>
+      <label for="in-pass">PASSWORD</label><input id="in-pass" type="password" autocomplete="current-password" required>
+      <div class="row"><button type="submit">SIGN IN</button><button type="button" class="link" id="b-forgot">Forgot password?</button></div>
+      <p class="msg" id="m-in" aria-live="polite"></p>
+    </form>
+    <form class="box" id="f-up" novalidate>
+      <h2 class="pix">CREATE ACCOUNT</h2>
+      <label for="up-user">USERNAME</label><input id="up-user" maxlength="12" autocomplete="username" required>
+      <p class="hint">3–12 letters, numbers, _ or -</p>
+      <label for="up-email">EMAIL</label><input id="up-email" type="email" autocomplete="email" required>
+      <label for="up-pass">PASSWORD</label><input id="up-pass" type="password" autocomplete="new-password" minlength="8" required>
+      <p class="hint">At least 8 characters</p>
+      <button type="submit">CREATE ACCOUNT</button>
+      <p class="msg" id="m-up" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <!-- signed in but no username yet -->
+  <form class="box" id="v-pick" hidden novalidate style="max-width:460px">
+    <h2 class="pix">PICK YOUR USERNAME</h2>
+    <label for="pick-user">USERNAME</label><input id="pick-user" maxlength="12" required>
+    <p class="hint">3–12 letters, numbers, _ or -</p>
+    <div class="row"><button type="submit">CLAIM IT</button><button type="button" class="ghost b-out">SIGN OUT</button></div>
+    <p class="msg" id="m-pick" aria-live="polite"></p>
+  </form>
+
+  <!-- signed in -->
+  <div class="grid" id="v-in" hidden>
+    <div class="box">
+      <h2 class="pix">SIGNED IN AS</h2>
+      <p class="pix me" id="who"></p>
+      <p style="margin:0 0 20px;color:var(--muted)" id="email"></p>
+      <p style="margin:0 0 20px;color:var(--muted)">Your new bests in all three games post automatically with a ★.</p>
+      <div class="row"><a class="btn-a" href="index.html#games">PLAY</a><button type="button" class="ghost b-out">SIGN OUT</button></div>
+    </div>
+    <form class="box" id="f-rename" novalidate>
+      <h2 class="pix">CHANGE USERNAME</h2>
+      <label for="re-user">NEW USERNAME</label><input id="re-user" maxlength="12" required>
+      <p class="hint">Your old scores move to the new name.</p>
+      <button type="submit">SAVE</button>
+      <p class="msg" id="m-re" aria-live="polite"></p>
+    </form>
+  </div>
+
+  <!-- new password after reset email -->
+  <form class="box" id="v-reset" hidden novalidate style="max-width:460px">
+    <h2 class="pix">SET A NEW PASSWORD</h2>
+    <label for="new-pass">NEW PASSWORD</label><input id="new-pass" type="password" autocomplete="new-password" minlength="8" required>
+    <button type="submit">SAVE PASSWORD</button>
+    <p class="msg" id="m-reset" aria-live="polite"></p>
+  </form>
+</main>
+
+<div id="wiz" hidden role="dialog" aria-modal="true" aria-label="Account created">
+  <img id="wiz-v" alt="The wizard casts Rationem Crea: Account Create!" width="600" height="600">
+  <p class="pix wel wiz-hide" id="wiz-wel">WELCOME, ★ <span id="wiz-name"></span>!</p>
+  <button type="button" id="wiz-go" class="wiz-hide">CONTINUE</button>
+</div>
+
+<script src="js/scores.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var C = null, me = null, recovering = false;
+  var views = ['v-out', 'v-pick', 'v-in', 'v-reset'];
+  function show(v) { $('loading').hidden = true; views.forEach(function (x) { $(x).hidden = x !== v; }); }
+  function say(id, text, ok) { var m = $(id); m.textContent = text; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+  function busy(form, on) { form.querySelectorAll('button').forEach(function (b) { b.disabled = on; }); }
+  function checkName(n) {
+    if (!/^[A-Za-z0-9_-]{3,12}$/.test(n)) return 'Use 3–12 letters, numbers, _ or -.';
+    if (MEScores.badName(n)) return "That name isn't allowed. Try another one.";
+    return '';
+  }
+  function nice(err) {
+    var m = (err && (err.message || err.error_description)) || 'Something went wrong. Try again.';
+    if (/invalid login/i.test(m)) return 'Wrong email or password.';
+    if (/email not confirmed/i.test(m)) return 'Confirm your email first. Check your inbox for the link.';
+    if (/already registered/i.test(m)) return 'That email already has an account. Sign in instead.';
+    if (/duplicate|23505|unique/i.test(m)) return 'That username is already taken.';
+    if (/rate limit/i.test(m)) return 'Too many tries right now. Wait a bit and try again.';
+    if (/not authorized/i.test(m)) return "Email resets aren't switched on yet. Message RussianEggplant for help.";
+    return m;
+  }
+
+  function celebrate(name, done) {
+    var w = $('wiz'), v = $('wiz-v'), wel = $('wiz-wel'), go = $('wiz-go');
+    $('wiz-name').textContent = name;
+    wel.classList.add('wiz-hide'); go.classList.add('wiz-hide');
+    w.hidden = false;
+    function finish() { wel.classList.remove('wiz-hide'); go.classList.remove('wiz-hide'); go.focus(); }
+    var timer = null;
+    go.onclick = function () { clearTimeout(timer); w.hidden = true; v.removeAttribute('src'); done(); };
+    var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { v.src = 'media/account-create-end.png'; return finish(); }
+    v.onclick = function () { clearTimeout(timer); v.src = 'media/account-create-end.png'; finish(); };
+    v.src = 'media/account-create.webp?play=' + Date.now();
+    timer = setTimeout(finish, 4700);
+  }
+  var warmed = false;
+  function warmWizard() { if (warmed) return; warmed = true; new Image().src = 'media/account-create.webp'; new Image().src = 'media/account-create-end.png'; }
+
+  function claim(name, msgId) {
+    return C.auth.getUser().then(function (r) {
+      var u = r.data.user;
+      return C.from('profiles').insert({ id: u.id, username: name }).then(function (res) {
+        if (res.error) { say(msgId, nice(res.error), false); show('v-pick'); $('pick-user').value = name; return; }
+        celebrate(name, render);
+      });
+    });
+  }
+
+  function render() {
+    if (recovering) { show('v-reset'); return; }
+    MEScores.player().then(function (pl) {
+      if (!pl) { show('v-out'); return; }
+      if (!pl.username) {
+        return C.auth.getUser().then(function (r) {
+          var want = r.data.user && r.data.user.user_metadata && r.data.user.user_metadata.username;
+          if (want && !checkName(want)) return claim(want, 'm-pick');
+          show('v-pick');
+        });
+      }
+      me = pl;
+      $('who').textContent = '★ ' + pl.username;
+      $('email').textContent = pl.email || '';
+      show('v-in');
+    });
+  }
+
+  $('f-in').onsubmit = function (e) {
+    e.preventDefault(); var f = this; busy(f, true);
+    C.auth.signInWithPassword({ email: $('in-email').value.trim(), password: $('in-pass').value }).then(function (r) {
+      busy(f, false);
+      if (r.error) return say('m-in', nice(r.error), false);
+      render();
+    });
+  };
+
+  $('b-forgot').onclick = function () {
+    var email = $('in-email').value.trim();
+    if (!email) { say('m-in', 'Type your email above first, then tap Forgot password.', false); $('in-email').focus(); return; }
+    C.auth.resetPasswordForEmail(email, { redirectTo: location.origin + '/account.html' }).then(function (r) {
+      if (r.error) return say('m-in', nice(r.error), false);
+      say('m-in', 'If that email has an account, a reset link is on its way.', true);
+    });
+  };
+
+  $('f-up').onsubmit = function (e) {
+    e.preventDefault(); var f = this;
+    var name = $('up-user').value.trim(), email = $('up-email').value.trim(), pass = $('up-pass').value;
+    var bad = checkName(name); if (bad) return say('m-up', bad, false);
+    if (pass.length < 8) return say('m-up', 'Password needs at least 8 characters.', false);
+    busy(f, true); warmWizard();
+    MEScores.claimed(name).then(function (taken) {
+      if (taken) { busy(f, false); return say('m-up', 'That username is already taken.', false); }
+      return C.auth.signUp({ email: email, password: pass, options: { data: { username: name }, emailRedirectTo: location.origin + '/account.html' } })
+        .then(function (r) {
+          busy(f, false);
+          if (r.error) return say('m-up', nice(r.error), false);
+          if (r.data.session) return claim(name, 'm-pick');
+          say('m-up', 'Almost done! Check your email and tap the confirm link, then sign in. Your username is saved for you.', true);
+        });
+    });
+  };
+
+  $('v-pick').onsubmit = function (e) {
+    e.preventDefault(); var name = $('pick-user').value.trim();
+    var bad = checkName(name); if (bad) return say('m-pick', bad, false);
+    warmWizard(); claim(name, 'm-pick');
+  };
+
+  $('f-rename').onsubmit = function (e) {
+    e.preventDefault(); var f = this, name = $('re-user').value.trim();
+    var bad = checkName(name); if (bad) return say('m-re', bad, false);
+    if (me && name === me.username) return say('m-re', "That's already your username.", false);
+    busy(f, true);
+    C.from('profiles').update({ username: name }).eq('id', me.id).then(function (r) {
+      busy(f, false);
+      if (r.error) return say('m-re', nice(r.error), false);
+      say('m-re', 'Saved! You are now ' + name + '.', true); $('re-user').value = ''; render();
+    });
+  };
+
+  $('v-reset').onsubmit = function (e) {
+    e.preventDefault(); var f = this, pass = $('new-pass').value;
+    if (pass.length < 8) return say('m-reset', 'Password needs at least 8 characters.', false);
+    busy(f, true);
+    C.auth.updateUser({ password: pass }).then(function (r) {
+      busy(f, false);
+      if (r.error) return say('m-reset', nice(r.error), false);
+      recovering = false; say('m-reset', 'Password saved!', true); setTimeout(render, 900);
+    });
+  };
+
+  document.querySelectorAll('.b-out').forEach(function (b) { b.onclick = function () { C.auth.signOut().then(function () { me = null; render(); }); }; });
+
+  MEScores.client().then(function (c) {
+    C = c;
+    C.auth.onAuthStateChange(function (ev) { if (ev === 'PASSWORD_RECOVERY') { recovering = true; show('v-reset'); } });
+    render();
+  }).catch(function () { $('loading').textContent = "Couldn't connect right now. Try again in a bit."; });
+})();
+</script>
+</body>
+</html>

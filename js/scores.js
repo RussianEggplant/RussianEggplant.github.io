@@ -26,7 +26,7 @@
   function cleanName(n) { return String(n || '').replace(/[^A-Za-z0-9 _\-]/g, '').trim().slice(0, 12); }
 
   function top(game, category, n) {
-    var q = '?select=name,score&game=eq.' + encodeURIComponent(game) + '&category=eq.' + encodeURIComponent(category) +
+    var q = '?select=name,score,user_id&game=eq.' + encodeURIComponent(game) + '&category=eq.' + encodeURIComponent(category) +
             '&order=score.desc,created_at.asc&limit=60';
     return fetch(URL + q, { headers: { apikey: KEY } })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -36,6 +36,46 @@
         return out.slice(0, n || 10);
       });
   }
+
+  /* ---------- accounts (Supabase login, shared by the site and the games) ---------- */
+  var BASE = URL.replace('/rest/v1/scores', ''), clientP = null;
+  function client() {
+    if (clientP) return clientP;
+    clientP = new Promise(function (res, rej) {
+      function make() { try { res(window.supabase.createClient(BASE, KEY)); } catch (e) { rej(e); } }
+      if (window.supabase && window.supabase.createClient) return make();
+      var sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+      sc.onload = make; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+    return clientP;
+  }
+  /* resolves to {id, username, email} for a signed-in player with a username, else null */
+  function player() {
+    return client().then(function (c) {
+      return c.auth.getSession().then(function (r) {
+        var u = r.data && r.data.session && r.data.session.user;
+        if (!u) return null;
+        return c.from('profiles').select('username').eq('id', u.id).maybeSingle().then(function (p) {
+          return p.data ? { id: u.id, username: p.data.username, email: u.email } : { id: u.id, username: null, email: u.email };
+        });
+      });
+    }).catch(function () { return null; });
+  }
+  function claimed(name) {
+    return fetch(BASE + '/rest/v1/profiles?select=username&username=ilike.' + encodeURIComponent(name), { headers: { apikey: KEY } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) { return rows.some(function (x) { return x.username.toLowerCase() === name.toLowerCase(); }); })
+      .catch(function () { return false; });
+  }
+  function submitAsPlayer(pl, game, category, score) {
+    return client().then(function (c) {
+      return c.from('scores').insert({ game: game, category: category, name: pl.username, score: Math.floor(score), user_id: pl.id })
+        .then(function (r) { if (r.error) throw r.error; });
+    });
+  }
+  var ACCOUNT_URL = '/account.html';
 
   function submit(game, category, score, name) {
     return fetch(URL, {
@@ -76,7 +116,11 @@
   function check() {
     timer = null;
     if (!watching) return;
-    var name = cleanName(get(NAME_KEY));
+    player().then(run);
+  }
+  function run(pl) {
+    var me = pl && pl.username ? pl : null;
+    var name = me ? me.username : cleanName(get(NAME_KEY));
     if (name && badName(name)) name = '';
     var pending = false;
     Object.keys(watching.cats).forEach(function (cat) {
@@ -88,10 +132,17 @@
         if (!name) { pending = true; return; }
         if (inflight[sentKey] >= v) return;
         inflight[sentKey] = v;
-        submit(watching.game, cat, v, name).then(function () {
+        (me ? submitAsPlayer(me, watching.game, cat, v) : submit(watching.game, cat, v, name)).then(function () {
           set(sentKey, String(v));
-          toast('★ SCORE POSTED: ' + v.toLocaleString() + ' · ' + (watching.labels[cat] || cat) + ' as ' + name, true);
-        }).catch(function () { inflight[sentKey] = 0; if (!failed) { failed = true; toast("Couldn't post your score right now. It'll try again later.", false); } });
+          toast('★ SCORE POSTED: ' + v.toLocaleString() + ' · ' + (watching.labels[cat] || cat) + ' as ' + name + (me ? ' ★' : ''), true);
+        }).catch(function () {
+          inflight[sentKey] = 0;
+          if (!me) return claimed(name).then(function (taken) {
+            if (taken) { set(NAME_KEY, ''); toast('"' + name + '" belongs to a player account. Sign in or pick another name.', false); schedule(); }
+            else if (!failed) { failed = true; toast("Couldn't post your score right now. It'll try again later.", false); }
+          });
+          if (!failed) { failed = true; toast("Couldn't post your score right now. It'll try again later.", false); }
+        });
       }
     });
     var skipped = false; try { skipped = !!sessionStorage.getItem(SKIP_KEY); } catch (e) {}
@@ -111,6 +162,7 @@
       'z-index:99999;touch-action:auto;-webkit-user-select:text;user-select:text;background:#140f19;border:3px solid #ffc145;' +
       'box-shadow:4px 4px 0 #5a1f0c;padding:12px;font:14px monospace;color:#fff3b0;max-width:300px';
     box.innerHTML = '<div style="margin-bottom:8px;color:#ffc145">NEW BEST! Enter a name for the online high scores:</div>' +
+      '<div style="margin:-2px 0 8px;font-size:12px;color:#e3c48a">Have an account? <a href="' + ACCOUNT_URL + '" style="color:#ffc145">Sign in</a> to post with your claimed name ★</div>' +
       '<label for="me-name" style="position:absolute;left:-9999px">Your name</label>' +
       '<input id="me-name" maxlength="12" autocomplete="off" autocapitalize="off" style="-webkit-user-select:text;user-select:text;touch-action:auto;font-size:16px !important;width:100%;box-sizing:border-box;padding:8px;background:#0f0b13;' +
       'color:#fff3b0;border:2px solid #3a2e44;font:inherit;margin-bottom:8px">' +
@@ -127,7 +179,10 @@
     function save() {
       var n = cleanName(input.value); if (!n) { input.focus(); return; }
       if (badName(n)) { box.querySelector('div').textContent = "That name isn't allowed. Try another one:"; input.value = ''; input.focus(); return; }
-      set(NAME_KEY, n); close(); check();
+      claimed(n).then(function (taken) {
+        if (taken) { box.querySelector('div').textContent = '"' + n + '" is claimed by a player. Sign in or pick another:'; input.value = ''; input.focus(); return; }
+        set(NAME_KEY, n); close(); check();
+      });
     }
     box.querySelector('#me-save').onclick = save;
     box.querySelector('#me-skip').onclick = function () { try { sessionStorage.setItem(SKIP_KEY, '1'); } catch (e) {} close(); };
@@ -156,6 +211,11 @@
   function nameField() {
     var host = document.getElementById('hs-namebox');
     if (!host) return;
+    player().then(function (pl) {
+      if (!pl || !pl.username) return;
+      host.innerHTML = '<label>SIGNED IN AS</label><span class="hs-me">★ ' + esc(pl.username) + '</span>' +
+        '<span id="hs-name-msg">Your new bests post automatically. <a href="account.html">Account</a></span>';
+    });
     host.innerHTML = '<label for="hs-name-in">YOUR HIGH SCORE NAME</label><input id="hs-name-in" maxlength="12" autocomplete="off">' +
       '<button type="button" id="hs-name-save">SAVE</button><span id="hs-name-msg" aria-live="polite"></span>';
     var inp = host.querySelector('input'), msg = host.querySelector('#hs-name-msg');
@@ -167,8 +227,15 @@
     };
   }
 
+  function navAccount() {
+    var a = document.getElementById('nav-acct');
+    if (!a) return;
+    player().then(function (pl) { a.textContent = pl ? (pl.username ? '★ ' + pl.username.toUpperCase() : 'MY ACCOUNT') : 'SIGN IN'; });
+  }
+
   function boards() {
     nameField();
+    navAccount();
     var els = document.querySelectorAll('.hs[data-game]');
     Array.prototype.forEach.call(els, function (el) {
       var game = el.getAttribute('data-game');
@@ -180,7 +247,7 @@
         list.innerHTML = '<li class="hs-empty">LOADING...</li>';
         top(game, cat.id, 10).then(function (rows) {
           list.innerHTML = rows.length ? rows.map(function (r, i) {
-            return '<li><span class="hs-rank">' + (i + 1) + '</span><span class="hs-name">' + esc(r.name) +
+            return '<li><span class="hs-rank">' + (i + 1) + '</span><span class="hs-name">' + esc(r.name) + (r.user_id ? ' <span class="hs-star" title="Player account">★</span>' : '') +
                    '</span><span class="hs-score">' + Number(r.score).toLocaleString() + '</span></li>';
           }).join('') : '<li class="hs-empty">NO SCORES YET. BE THE FIRST!</li>';
         }).catch(function () { list.innerHTML = '<li class="hs-empty">SCORES UNAVAILABLE RIGHT NOW</li>'; });
@@ -195,5 +262,5 @@
     });
   }
 
-  window.MEScores = { top: top, submit: submit, watch: watch, boards: boards, badName: badName };
+  window.MEScores = { top: top, submit: submit, watch: watch, boards: boards, badName: badName, client: client, player: player, claimed: claimed };
 })();
