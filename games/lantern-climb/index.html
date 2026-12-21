@@ -259,7 +259,31 @@ const SK=[{n:'Rose',c:'#d9485f',d:'#9e2e45',cost:0},{n:'Moss',c:'#5bbf6a',d:'#35
   {n:'Toxic',c:'#8fe04a',d:'#4f8a22',cost:1300,trail:'#8fe04a',tt:'drip',tn:'Drip trail'},
   {n:'Bubblegum',c:'#ff8fc8',d:'#c2508e',cost:1500,trail:'#ffc2e2',tt:'bubble',tn:'Bubble trail'},
   {n:'Midnight',c:'#22305e',d:'#121a38',cost:2000,trail:'#ffffff',tt:'star',tn:'Star trail'},
-  {n:'Prism',c:'#e8e8f0',d:'#9a9ab0',cost:2500,trail:'#fff',tt:'rainbow',tn:'Rainbow trail'}];
+  {n:'Prism',c:'#e8e8f0',d:'#9a9ab0',cost:2500,trail:'#fff',tt:'rainbow',tn:'Rainbow trail'},
+  // free sprite cloak (1928 Steamboat Willie design), owned by everyone
+  {n:'Steamboat Willie',c:'#1c1b29',d:'#f3efe2',cost:0,outline:'#9c93c4',pal:{B:'#1c1b29',F:'#f5e6c8',W:'#f3efe2'},sprite:[
+  '..BBBB............BBBB...','.BBBBBB..........BBBBBB..','.BBBBBBBBBBBBBBBBBBBBBB..','..BBBBBBBBBBBBBBBBBBBB...',
+  '....BBBBBBBBBBBBBBBB.....','....BBBBBBBBBBBBBBBB.....','....BBFFFFBBBBFFFFBB.....','....BFFFFFFFFFFFFFFB.....',
+  '....BFFBFFFFFFFFBFFB.....','....BFFBFFFFFFFFBFFB.....','....BFFFFFFBBFFFFFFB.....','....BFFFFBBBBBBFFFFB.....',
+  '.....BBFFFFFFFFFFBB......','.......BBBBBBBBBB........','.....BBBBBBBBBBBBBB......','.....BBBBBBBBBBBBBB......',
+  '.....BB.BBBBBBBB.BB......','.....BB.BBBBBBBB.BB......','....BBB.BBBBBBBB.BBB.....','.......WWWWWWWWWW........',
+  '.......WWBWWWWBWWBB......','.......WWWWWWWWWW..B.....','.......WWWW..WWWW...B....','........BB....BB....BB...',
+  '........BB....BB.....BB..','.....WWWWWW..WWWWWW....B.','.....WWWWWW..WWWWWW......']}];
+{const wi=SK.findIndex(k=>k.n==='Steamboat Willie');if(!save.skins.includes(wi))save.skins.push(wi);}
+const sprCache={};
+function spriteImg(sk,flip){
+  const key=sk.n+flip;if(sprCache[key])return sprCache[key];
+  const m=sk.sprite,h=m.length,w=m[0].length,c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');
+  const at=(r,q)=>r>=0&&r<h&&q>=0&&q<w&&sk.pal[m[r][flip?w-1-q:q]];
+  for(let r=0;r<h;r++)for(let q=0;q<w;q++){const col=at(r,q);
+    if(col){g.fillStyle=col;g.fillRect(q,r,1,1)}
+    else if(sk.outline&&(at(r-1,q)||at(r+1,q)||at(r,q-1)||at(r,q+1))){g.fillStyle=sk.outline;g.fillRect(q,r,1,1)}}
+  return sprCache[key]=c;
+}
+function drawSprite(sk,x,y,f){
+  const im=spriteImg(sk,f>0),sc=22/im.height,w=im.width*sc,h=22;
+  cx.imageSmoothingEnabled=false;cx.drawImage(im,x+8-w/2,y+22-h,w,h);
+}
 function spawnTrail(k){
   const x=P.x+P.w/2+(Math.random()*8-4),y=P.y+P.h-6,r=Math.random;
   const q={x,y,vx:(r()*2-1)*20,vy:-60,l:0.45,c:k.trail};
@@ -518,6 +542,7 @@ function drawPlayer(){
   const x=Math.round(P.x),y=Math.round(P.y-cam),f=P.face,sk=SK[save.skin]||SK[0];
   const px=x+P.w/2,py=y+P.h;cx.save();if(sk.alpha)cx.globalAlpha=sk.alpha;cx.translate(px,py);cx.scale(1+P.sq*0.22,1-P.sq*0.22);cx.translate(-px,-py);
   const step=P.on&&Math.abs(P.vx)>20?Math.floor(P.anim/8)%2:0;
+  if(sk.sprite)drawSprite(sk,x,y,f);else{
   // legs
   cx.fillStyle='#2b1d3d';
   if(!P.on){cx.fillRect(x+4,y+17,3,5);cx.fillRect(x+9,y+15,3,5)}
@@ -531,9 +556,10 @@ function drawPlayer(){
   cx.fillStyle='#1a0f24';cx.fillRect(f>0?x+10:x+5,y+4,1,2);
   if(sk.leaf==='egg'){cx.fillStyle='#4caf50';cx.fillRect(x+3,y,10,2);cx.fillRect(x+4,y+2,2,1);cx.fillRect(x+10,y+2,2,1);cx.fillStyle='#2e7d32';cx.fillRect(x+7,y-3,2,3)}
   if(sk.leaf==='mango'){cx.fillStyle='#6b4423';cx.fillRect(x+7,y-2,1,2);cx.fillStyle='#4caf50';cx.fillRect(x+8,y-3,4,2);cx.fillRect(x+9,y-4,2,1);cx.fillStyle='#ff6b4a';cx.fillRect(f>0?x+8:x+5,y+6,2,1)}
+  }
   // arm + lantern
   const L=lanternPos(),lx=Math.round(L.x),ly=Math.round(L.y-cam);
-  cx.fillStyle=sk.d;cx.fillRect(f>0?x+12:x,y+9,4,3);
+  if(!sk.sprite){cx.fillStyle=sk.d;cx.fillRect(f>0?x+12:x,y+9,4,3)}
   cx.fillStyle='#3a2a18';cx.fillRect(lx-3,ly-2,6,2);cx.fillRect(lx-3,ly+6,6,2);cx.fillRect(lx-1,ly-4,2,2);
   cx.fillStyle='#ffd866';cx.fillRect(lx-2,ly,4,6);
   cx.fillStyle='#fff7d6';cx.fillRect(lx-1,ly+2,2,3);
