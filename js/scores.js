@@ -46,7 +46,32 @@
   }
 
   /* ---------- in-game watcher ---------- */
-  var watching = null, timer = null, box = null;
+  var watching = null, timer = null, box = null, pill = null, failed = false, inflight = {};
+
+  function arcade() { return document.documentElement.classList.contains('arcade'); }
+  function toast(msg, ok) {
+    var t = document.createElement('div');
+    t.setAttribute('role', 'status');
+    t.textContent = msg;
+    t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);' + (arcade() ? 'top:12px;' : 'bottom:16px;') +
+      'z-index:99998;max-width:calc(100% - 40px);box-sizing:border-box;padding:10px 14px;font:14px monospace;pointer-events:none;' +
+      'background:#140f19;color:' + (ok ? '#fff3b0' : '#ffb4a8') + ';border:3px solid ' + (ok ? '#4caf50' : '#e8452c') + ';box-shadow:4px 4px 0 #000;transition:opacity .4s';
+    document.body.appendChild(t);
+    setTimeout(function () { t.style.opacity = '0'; }, 3200);
+    setTimeout(function () { t.remove(); }, 3700);
+  }
+  function showPill() {
+    if (pill || box || !document.body) return;
+    pill = document.createElement('button');
+    pill.type = 'button';
+    pill.textContent = '★ POST MY SCORE';
+    pill.style.cssText = 'position:fixed;z-index:99997;' + (arcade() ? 'top:10px;right:22px;' : 'bottom:12px;left:12px;') +
+      'min-height:40px;padding:8px 12px;font:bold 13px monospace;color:#120818;background:#ffc145;border:3px solid #0b0710;box-shadow:3px 3px 0 #000;cursor:pointer';
+    ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { pill.addEventListener(ev, function (e) { e.stopPropagation(); }); });
+    pill.onclick = function () { try { sessionStorage.removeItem(SKIP_KEY); } catch (e) {} hidePill(); showNameBox(); };
+    document.body.appendChild(pill);
+  }
+  function hidePill() { if (pill) { pill.remove(); pill = null; } }
 
   function check() {
     timer = null;
@@ -61,11 +86,18 @@
       var sent = +get(sentKey) || 0;
       if (v > 0 && v > sent) {
         if (!name) { pending = true; return; }
-        submit(watching.game, cat, v, name).then(function () { set(sentKey, String(v)); }).catch(function () {});
+        if (inflight[sentKey] >= v) return;
+        inflight[sentKey] = v;
+        submit(watching.game, cat, v, name).then(function () {
+          set(sentKey, String(v));
+          toast('★ SCORE POSTED: ' + v.toLocaleString() + ' · ' + (watching.labels[cat] || cat) + ' as ' + name, true);
+        }).catch(function () { inflight[sentKey] = 0; if (!failed) { failed = true; toast("Couldn't post your score right now. It'll try again later.", false); } });
       }
     });
     var skipped = false; try { skipped = !!sessionStorage.getItem(SKIP_KEY); } catch (e) {}
     if (pending && !skipped) showNameBox();
+    else if (pending) showPill();
+    else hidePill();
   }
   function schedule() { if (timer) clearTimeout(timer); timer = setTimeout(check, 4000); }
 
@@ -91,7 +123,7 @@
     ['pointerdown', 'touchstart', 'mousedown'].forEach(function (ev) { box.addEventListener(ev, function (e) { e.stopPropagation(); }); });
     input.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') save(); });
     input.addEventListener('keyup', function (e) { e.stopPropagation(); });
-    function close() { if (box) { box.remove(); box = null; } }
+    function close() { if (box) { box.remove(); box = null; } setTimeout(check, 50); }
     function save() {
       var n = cleanName(input.value); if (!n) { input.focus(); return; }
       if (badName(n)) { box.querySelector('div').textContent = "That name isn't allowed. Try another one:"; input.value = ''; input.focus(); return; }
@@ -99,10 +131,13 @@
     }
     box.querySelector('#me-save').onclick = save;
     box.querySelector('#me-skip').onclick = function () { try { sessionStorage.setItem(SKIP_KEY, '1'); } catch (e) {} close(); };
+    hidePill();
   }
 
   function watch(game, cats) {
-    watching = { game: game, cats: cats };
+    var labels = {};
+    Object.keys(cats).forEach(function (c) { labels[c] = c.replace(/-/g, ' ').replace(/\b\w/g, function (m) { return m.toUpperCase(); }); });
+    watching = { game: game, cats: cats, labels: labels };
     try {
       var orig = Storage.prototype.setItem;
       Storage.prototype.setItem = function (k, v) {
