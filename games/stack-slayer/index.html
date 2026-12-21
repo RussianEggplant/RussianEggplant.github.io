@@ -776,6 +776,9 @@ function endlessTick(dt){
 function endStats(earned){const best=store.get('endlessBest',0);
   return `${tr('Score')} <b>${S.score}</b> · ${tr('High score')} ${best}<br>${tr('Time played')} <b>${fmtT(S.time)}</b><br>${tr('Lines')} ${S.lines} · T-spins ${S.tspins} · Tetrises ${S.tetrises}<br><b>${tr('+{0} gold',earned)}</b>`}
 function killEnemy(){state='dying';setTimeout(()=>{if(state!=='dying')return;if(!S.enemy.dead)deathBurst();setTimeout(()=>{if(state==='dying')victory()},900)},450)}
+// Junk rows start sparse and fill in as you climb: 4 blocks on floor 4, +1 every 2 floors, full wall (9) from floor 14
+function junkRow(){const n=Math.min(9,4+Math.floor(Math.max(0,S.floor-4)/2)),row=emptyRow(),cols=[...Array(COLS).keys()];
+  for(let i=0;i<n;i++)row[cols.splice(rng()*cols.length|0,1)[0]]='G';return row}
 function enemyAttack(){
   const e=S.enemy,dmg=Math.max(0,e.atk-S.armor);
   S.hp=Math.max(0,S.hp-dmg);shake=14;hurt=1;e.lunge=1;S.clawT=performance.now();if(dmg>0)S.tookHit=true;
@@ -784,7 +787,7 @@ function enemyAttack(){
   const rows=Math.max(0,e.junk-S.junkBlock);
   for(let i=0;i<rows;i++){
     if(S.board[0].some(v=>v)){results();return}
-    S.board.shift();const row=Array(COLS).fill('G');row[rng()*COLS|0]=null;S.board.push(row);
+    S.board.shift();S.board.push(junkRow());
   }
   if(rows){float(tr('+{0} JUNK',rows),'#ff5a5f');while(S.cur.y>-2&&hit(S.cur.m,S.cur.x,S.cur.y))S.cur.y--}
   const AY=BY+560,AX=PX+PW/2;   // ability callouts over the Next/Chain cards
