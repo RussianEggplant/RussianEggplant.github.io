@@ -953,7 +953,7 @@ C.addEventListener('pointermove',e=>{if(!tp||state!=='play')return;const s=CS*.9
 C.addEventListener('pointerup',e=>{if(tp&&state==='play'&&!tp.moved&&!tp.dropped&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<15)tryRotate(1);tp=null});
 addEventListener('blur',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-function fit(){SC=Math.min(innerWidth/W,innerHeight/720);$('stage').style.transform=`scale(${SC})`}
+function fit(){SC=Math.min((document.getElementById('wrap').clientWidth||innerWidth)/W,(document.getElementById('wrap').clientHeight||innerHeight)/720);$('stage').style.transform=`scale(${SC})`}
 addEventListener('resize',fit);fit();
 
 // ---------- Drawing ----------
@@ -1151,5 +1151,21 @@ renderMenu();loop();cgInit();
 </script>
 <script src="../../js/scores.js"></script>
 <script>MEScores.watch('stack-slayer',{'deepest-floor':function(){return +JSON.parse(localStorage.getItem('stackslayer_bestFloor')||'0')||0},'endless-score':function(){return +JSON.parse(localStorage.getItem('stackslayer_endlessBest')||'0')||0}});</script>
+<script src="../../js/arcade.js"></script>
+<script>Arcade.init({title:'STACK SLAYER',aspect:680/720,ctlHeight:220,
+ marquee:'linear-gradient(180deg,#f3e2b8,#e0c58a)',marqueeText:'#b8321f',marqueeShadow:'2px 2px 0 #3a1408',
+ css:'html.arcade #c{pointer-events:none}#arc-ctl{padding-left:14px;padding-right:14px}#arc-ctl .arc-row{gap:8px}#arc-ctl .arc-btn{width:56px;height:56px}#arc-ctl .arc-btn.big{width:72px;height:72px}#arc-ctl .arc-btn.sm{width:42px;height:42px}',
+ controls:function(c,a){
+  var L=a.el('div',{class:'arc-col'}),top=a.el('div',{class:'arc-row'}),bot=a.el('div',{class:'arc-row'});
+  top.appendChild(a.holdBtn('◀','arc-blue','ArrowLeft','ArrowLeft','LEFT'));
+  top.appendChild(a.holdBtn('▼','arc-blue','ArrowDown','ArrowDown','DOWN'));
+  top.appendChild(a.holdBtn('▶','arc-blue','ArrowRight','ArrowRight','RIGHT'));
+  bot.appendChild(a.holdBtn('H','sm arc-pur','c','KeyC','HOLD'));
+  bot.appendChild(a.holdBtn('II','sm arc-pur','p','KeyP','PAUSE'));
+  L.appendChild(top);L.appendChild(bot);c.appendChild(L);
+  var R=a.el('div',{class:'arc-col'}),rr=a.el('div',{class:'arc-row'});
+  rr.appendChild(a.holdBtn('⟳','big arc-yel','ArrowUp','ArrowUp','ROTATE'));
+  rr.appendChild(a.holdBtn('⤓','big',' ','Space','DROP'));
+  R.appendChild(rr);c.appendChild(R);}});</script>
 </body>
 </html>

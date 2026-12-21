@@ -19,7 +19,7 @@ canvas{image-rendering:pixelated;image-rendering:crisp-edges;display:block;outli
 const W=240,H=192,T=16,COLS=15,ROWS=11,TOP=16;
 const cv=document.getElementById('c'),ctx=cv.getContext('2d');
 let K=1;
-function resize(){const d=window.devicePixelRatio||1;K=Math.max(1,Math.floor(Math.min(innerWidth/W,innerHeight/H)*d));cv.width=W*K;cv.height=H*K;cv.style.width=(W*K/d)+'px';cv.style.height=(H*K/d)+'px';ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingEnabled=false;}
+function resize(){const d=window.devicePixelRatio||1;K=Math.max(1,Math.floor(Math.min((document.getElementById('wrap').clientWidth||innerWidth)/W,(document.getElementById('wrap').clientHeight||innerHeight)/H)*d));cv.width=W*K;cv.height=H*K;cv.style.width=(W*K/d)+'px';cv.style.height=(H*K/d)+'px';ctx.setTransform(K,0,0,K,0,0);ctx.imageSmoothingEnabled=false;}
 addEventListener('resize',resize);resize();
 
 // ===== Ad-free build: these hooks just continue instantly, no ads are ever shown =====
@@ -643,5 +643,10 @@ requestAnimationFrame(loop);
 </script>
 <script src="../../js/scores.js"></script>
 <script>MEScores.watch('tiny-dungeon-dash',{'deepest-floor':function(){return +localStorage.getItem('tdd_best')||0},'endless-climb':function(){return +localStorage.getItem('tdd_climb')||0}});</script>
+<script src="../../js/arcade.js"></script>
+<script>Arcade.init({title:'TINY DUNGEON DASH',aspect:240/192,ctlHeight:200,
+ marquee:'linear-gradient(180deg,#ff4f9a,#ff9b2f 55%,#ffd75e)',marqueeText:'#fff8d8',marqueeShadow:'3px 3px 0 #5a0f3a,0 0 10px #ff4f9a',
+ controls:function(c,a){c.appendChild(a.joystick());var r=a.el('div',{class:'arc-row'});
+  r.appendChild(a.holdBtn('▶','big',' ','Space','DASH'));c.appendChild(r);}});</script>
 </body>
 </html>
