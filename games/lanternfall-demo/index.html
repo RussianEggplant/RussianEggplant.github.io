@@ -388,7 +388,7 @@ html.exe.fs main{padding:4px}
 </main>
 <dialog id="sheet" aria-label="Character sheet"></dialog><dialog id="book" aria-label="Journal"></dialog><dialog id="bag" aria-label="Relics"></dialog><dialog id="sat" aria-label="Inventory"></dialog><dialog id="enc" aria-label="Enchanting"></dialog><dialog id="tbl" aria-label="Enchanting table"></dialog><dialog id="dex" aria-label="Collection"></dialog>
 <script>
-const DEMO=true,DEMO_LINK='https://github.com/RussianEggplant/Lanternfall/releases/latest';
+const DEMO=true,DEMO_LINK='https://github.com/RussianEggplant/Lanternfall/releases/latest',DEMO_HOME='../../';
 const LS=(()=>{const P='lfdemo:',mem={};let st=null;try{st=window.localStorage;st.getItem('x')}catch(e){st=null}
   return{getItem:k=>st?st.getItem(P+k):(k in mem?mem[k]:null),setItem:(k,v)=>{if(st)st.setItem(P+k,v);else mem[k]=String(v)},removeItem:k=>{if(st)st.removeItem(P+k);else delete mem[k]}}})();
 const N=5,$=id=>document.getElementById(id),rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[rnd(0,a.length-1)];
@@ -2573,6 +2573,7 @@ function fixSave(o){
 // ---- patch notes: shown once per update, the first time you load into a character
 const PATCH={v:'1.1.0',title:'The Night Owl Update',sections:[
  ['',['New secret in the wizard tower, and an arcade game to find.','New wizard cutscene, chest opening show and attack animations.','New cave music. Starforged is now Starforged.','Movement buttons are now arrows.']]]};
+(function(){const a=document.createElement('a');a.href=DEMO_HOME;a.textContent='\u25C0 MAIN SITE';a.style.cssText='position:fixed;top:8px;left:8px;z-index:60;font:700 12px "Courier New",monospace;color:#f2b84b;background:#14101c;border:2px solid #f2b84b;padding:5px 10px;text-decoration:none;box-shadow:3px 3px 0 #000';a.onmouseenter=()=>{a.style.background='#f2b84b';a.style.color='#14101c'};a.onmouseleave=()=>{a.style.background='#14101c';a.style.color='#f2b84b'};document.body.append(a)})();
 function demoEnd(){
   if(document.getElementById('demoend'))return;
   const o=el('div',{id:'demoend'});o.style.cssText='position:fixed;inset:0;z-index:53;display:flex;align-items:center;justify-content:center;background:#000c;padding:3vmin';
@@ -2582,7 +2583,7 @@ function demoEnd(){
     el('div',{textContent:'The full Lanternfall goes a hundred floors deeper, with specializations, gods, secrets and a whole village of quests waiting.',style:'opacity:.85;margin-bottom:16px'}));
   const bt=(t,fn,gold)=>{const b=el('button',{type:'button',textContent:t,onclick:fn});b.style.cssText='display:block;width:100%;margin:8px 0 0;font:inherit;padding:10px 16px;cursor:pointer;border:3px solid #f2b84b;'+(gold?'background:#f2b84b;color:#14101c':'background:#241c33;color:#f2b84b');return b};
   const a=bt('Get the full game',()=>{window.open(DEMO_LINK,'_blank','noopener')},true);
-  bx.append(a,bt('Keep playing',()=>o.remove()));o.append(bx);document.body.append(o);a.focus({preventScroll:true});
+  bx.append(a,bt('Keep playing',()=>o.remove()),bt('Back to the main site',()=>{location.href=DEMO_HOME}));o.append(bx);document.body.append(o);a.focus({preventScroll:true});
 }
 function patchNotes(cb){
   const o=el('div',{id:'patchov'});o.style.cssText='position:fixed;inset:0;z-index:53;display:flex;align-items:center;justify-content:center;background:#000b;padding:3vmin';
