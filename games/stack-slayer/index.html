@@ -82,7 +82,7 @@ select{font:inherit;font-size:16px;padding:6px 8px;min-height:40px;border:2px so
   <div class="btns"><button id="bStart">Start run</button><button class="ad" id="bDaily">Endless Fight</button></div>
   <div class="btns"><button class="alt" id="bShop">Camp shop</button><button class="alt" id="bHeroes">Heroes</button><button class="alt" id="bAch">Achievements</button><button class="alt" id="bSet">Settings</button></div>
   <p id="best" class="keys"></p>
-  <p class="keys">← → move · ↑ / X rotate · Z rotate back · C hold · ↓ soft drop · Space hard drop · P pause · M music<br>Touch: drag to move, tap to rotate, flick down to drop, flick up to hold</p>
+  <p class="keys">Click / ↑ / X rotate · Right-click / Z rotate back · ← → move · C hold · ↓ soft drop · Space hard drop · P pause · M music<br>Touch: drag to move, tap to rotate, flick down to drop, flick up to hold</p>
 </div>
 
 <div class="ov" id="pause">
@@ -173,12 +173,7 @@ const I18N={
  "Heroes":["Héroes","Heróis","Héros","Helden","Герои"],
  "Achievements":["Logros","Conquistas","Succès","Erfolge","Достижения"],
  "Settings":["Ajustes","Opções","Options","Optionen","Настройки"],
- "← → move · ↑ / X rotate · Z rotate back · C hold · ↓ soft drop · Space hard drop · P pause · M music":[
-  "← → mover · ↑ / X girar · Z girar atrás · C guardar · ↓ bajar · Espacio soltar · P pausa · M música",
-  "← → mover · ↑ / X girar · Z girar ao contrário · C guardar · ↓ descer · Espaço soltar · P pausar · M música",
-  "← → bouger · ↑ / X tourner · Z tourner à l'envers · C réserve · ↓ descente · Espace chute · P pause · M musique",
-  "← → bewegen · ↑ / X drehen · Z zurückdrehen · C halten · ↓ schneller · Leertaste fallen · P Pause · M Musik",
-  "← → движение · ↑ / X поворот · Z обратный поворот · C запас · ↓ ускорить · Пробел сброс · P пауза · M музыка"],
+ "Click / ↑ / X rotate · Right-click / Z rotate back · ← → move · C hold · ↓ soft drop · Space hard drop · P pause · M music":["Clic / ↑ / X girar · Clic derecho / Z girar atrás · ← → mover · C guardar · ↓ bajar · Espacio soltar · P pausa · M música", "Clique / ↑ / X girar · Clique direito / Z girar ao contrário · ← → mover · C guardar · ↓ descer · Espaço soltar · P pausar · M música", "Clic / ↑ / X tourner · Clic droit / Z tourner à l'envers · ← → bouger · C réserve · ↓ descente · Espace chute · P pause · M musique", "Klick / ↑ / X drehen · Rechtsklick / Z zurückdrehen · ← → bewegen · C halten · ↓ schneller · Leertaste fallen · P Pause · M Musik", "Клик / ↑ / X поворот · ПКМ / Z обратный поворот · ← → движение · C запас · ↓ ускорить · Пробел сброс · P пауза · M музыка"],
  "Touch: drag to move, tap to rotate, flick down to drop, flick up to hold":[
   "Táctil: arrastra para mover, toca para girar, desliza abajo para soltar, arriba para guardar",
   "Toque: arraste para mover, toque para girar, deslize para baixo para soltar, para cima para guardar",
@@ -609,7 +604,7 @@ const SHAPES={I:[[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],O:[[1,1],[1,1]],T:[[0,
   S:[[0,1,1],[1,1,0],[0,0,0]],Z:[[1,1,0],[0,1,1],[0,0,0]],J:[[1,0,0],[1,1,1],[0,0,0]],L:[[0,0,1],[1,1,1],[0,0,0]]};
 const COLORS={I:'#3de0ff',O:'#ffd23d',T:'#b45cff',S:'#c6ff3d',Z:'#ff5a5f',J:'#4d7bff',L:'#ff9a3d',G:'#5a4a78'};
 let flashRows=[],flashT=-1e4,parts=[],orbs=[],coins=[],motes=[],flashAll=0,bump=0;
-let state='menu',S=null,bpm=120,step=0,nextStep=0,events=[],lastBeatT=-9,shake=0,hurt=0,floats=[],SC=1,lastT=0,choices=[];window.MEGameState=()=>state;
+let state='menu',S=null,bpm=120,step=0,nextStep=0,events=[],lastBeatT=-9,shake=0,hurt=0,floats=[],SC=1,lastT=0,choices=[];
 const emptyRow=()=>Array(COLS).fill(null);
 
 function newRun(daily){
@@ -944,7 +939,8 @@ addEventListener('keyup',e=>{const k=e.key.length===1?e.key.toLowerCase():e.key;
   else if(k==='ArrowRight'||k==='d'){HK.r=0;dasDir=HK.l?-1:0;nextShift=performance.now()+DAS}
   else if(k==='ArrowDown'||k==='s')softHeld=false});
 let tp=null,dasDir=0,nextShift=0,softHeld=false;let DAS=SET.das,ARR=SET.arr;const HK={};   // DAS = delay before sliding, ARR = ms per slide step
-C.addEventListener('pointerdown',e=>{if(state==='play')tp={x:e.clientX,y:e.clientY,ax:e.clientX,t:performance.now(),moved:false,dropped:false}});
+C.addEventListener('contextmenu',e=>e.preventDefault());   // right-click rotates back, no browser menu
+C.addEventListener('pointerdown',e=>{if(state==='play'&&e.pointerType==='mouse'&&e.button===2){tryRotate(-1);return}if(state==='play')tp={x:e.clientX,y:e.clientY,ax:e.clientX,t:performance.now(),moved:false,dropped:false}});
 C.addEventListener('pointermove',e=>{if(!tp||state!=='play')return;const s=CS*.9*SC;
   while(e.clientX-tp.ax>s){move(1);tp.ax+=s;tp.moved=true}
   while(tp.ax-e.clientX>s){move(-1);tp.ax-=s;tp.moved=true}
@@ -953,7 +949,7 @@ C.addEventListener('pointermove',e=>{if(!tp||state!=='play')return;const s=CS*.9
 C.addEventListener('pointerup',e=>{if(tp&&state==='play'&&!tp.moved&&!tp.dropped&&Math.hypot(e.clientX-tp.x,e.clientY-tp.y)<15)tryRotate(1);tp=null});
 addEventListener('blur',pause);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-function fit(){SC=Math.min((document.getElementById('wrap').clientWidth||innerWidth)/W,(document.getElementById('wrap').clientHeight||innerHeight)/720);$('stage').style.transform=`scale(${SC})`}
+function fit(){SC=Math.min(innerWidth/W,innerHeight/720);$('stage').style.transform=`scale(${SC})`}
 addEventListener('resize',fit);fit();
 
 // ---------- Drawing ----------
@@ -1149,26 +1145,5 @@ addEventListener('keydown',e=>{if(!$('splash').hidden&&!$('splash').classList.co
 renderMenu();loop();cgInit();
 }
 </script>
-<script src="../../js/i18n.js"></script>
-<script src="../../js/scores.js"></script>
-<script>MEScores.watch('stack-slayer',{'deepest-floor':function(){return +JSON.parse(localStorage.getItem('stackslayer_bestFloor')||'0')||0},'endless-score':function(){return +JSON.parse(localStorage.getItem('stackslayer_endlessBest')||'0')||0}});</script>
-<script src="../../js/arcade.js"></script>
-<script>Arcade.init({title:'STACK SLAYER',aspect:680/720,ctlHeight:220,
- marquee:'linear-gradient(180deg,#f3e2b8,#e0c58a)',marqueeText:'#b8321f',marqueeShadow:'2px 2px 0 #3a1408',
- css:'html.arcade #c{pointer-events:none}#arc-ctl{padding-left:14px;padding-right:14px}#arc-ctl .arc-row{gap:8px}#arc-ctl .arc-btn{width:56px;height:56px}#arc-ctl .arc-btn.big{width:72px;height:72px}#arc-ctl .arc-btn.sm{width:42px;height:42px}',
- controls:function(c,a){
-  var L=a.el('div',{class:'arc-col'}),top=a.el('div',{class:'arc-row'}),bot=a.el('div',{class:'arc-row'});
-  top.appendChild(a.holdBtn('◀','arc-blue','ArrowLeft','ArrowLeft',a.desk?'← / A':'LEFT',['KeyA']));
-  top.appendChild(a.holdBtn('▼','arc-blue','ArrowDown','ArrowDown',a.desk?'↓ / S':'DOWN',['KeyS']));
-  top.appendChild(a.holdBtn('▶','arc-blue','ArrowRight','ArrowRight',a.desk?'→ / D':'RIGHT',['KeyD']));
-  bot.appendChild(a.holdBtn('H','sm arc-pur','c','KeyC',a.desk?'HOLD · C':'HOLD',['ShiftLeft','ShiftRight']));
-  bot.appendChild(a.holdBtn('II','sm arc-pur','p','KeyP',a.desk?'PAUSE · P':'PAUSE',['Escape']));
-  L.appendChild(top);L.appendChild(bot);c.appendChild(L);
-  var R=a.el('div',{class:'arc-col'}),rr=a.el('div',{class:'arc-row'});
-  rr.appendChild(a.holdBtn('⟳','big arc-yel','ArrowUp','ArrowUp',a.desk?'ROTATE · ↑ / X':'ROTATE',['KeyX','KeyW']));
-  rr.appendChild(a.holdBtn('⤓','big',' ','Space',a.desk?'DROP · SPACE':'DROP'));
-  R.appendChild(rr);c.appendChild(R);}});</script>
-<script src="../../js/quit.js"></script>
-<script>MEQuit.init(function(){return window.MEGameState&&MEGameState()==='menu'&&document.getElementById('menu').classList.contains('on')});</script>
 </body>
 </html>
